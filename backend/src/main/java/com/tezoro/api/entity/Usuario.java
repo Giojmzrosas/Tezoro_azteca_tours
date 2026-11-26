@@ -1,4 +1,4 @@
-package com.tezoro.api;
+package com.tezoro.api.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

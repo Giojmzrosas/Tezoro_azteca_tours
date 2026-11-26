@@ -1,4 +1,4 @@
-package com.tezoro.api;
+package com.tezoro.api.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

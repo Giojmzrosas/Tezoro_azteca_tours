@@ -1,5 +1,6 @@
-package com.tezoro.api;
+package com.tezoro.api.repository;
 
+import com.tezoro.api.entity.Viaje;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -8,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-public interface ViajeRepo extends JpaRepository<Viaje, Long> {
+public interface ViajeRepository extends JpaRepository<Viaje, Long> {
 
     List<Viaje> findByAsientosDisponiblesGreaterThanOrderByFechaSalida(Integer n);
 

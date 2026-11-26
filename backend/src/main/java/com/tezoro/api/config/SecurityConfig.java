@@ -1,4 +1,6 @@
-package com.tezoro.api;
+package com.tezoro.api.config;
+
+import com.tezoro.api.security.JwtFilter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
