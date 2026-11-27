@@ -44,7 +44,9 @@ public class AuthService {
 
     public LoginRes login(LoginReq request) {
         Usuario usuario = usuarios.findByEmail(request.email())
-                .filter(encontrado -> passwordEncoder.matches(request.password(), encontrado.password))
+                .filter(encontrado -> passwordEncoder.matches(
+                        request.password(),
+                        encontrado.password))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED, "Credenciales invalidas"));
 

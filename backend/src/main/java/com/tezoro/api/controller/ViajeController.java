@@ -1,12 +1,15 @@
 package com.tezoro.api.controller;
 
-import com.tezoro.api.entity.Viaje;
+import com.tezoro.api.dto.ViajeDetalleRes;
+import com.tezoro.api.dto.ViajeListaRes;
 import com.tezoro.api.service.ViajeService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
@@ -19,7 +22,12 @@ public class ViajeController {
     }
 
     @GetMapping("/viajes")
-    public List<Viaje> viajes() {
+    public List<ViajeListaRes> viajes() {
         return viajeService.listarDisponibles();
+    }
+
+    @GetMapping("/viajes/{id}")
+    public ViajeDetalleRes viaje(@PathVariable Long id) {
+        return viajeService.obtener(id);
     }
 }

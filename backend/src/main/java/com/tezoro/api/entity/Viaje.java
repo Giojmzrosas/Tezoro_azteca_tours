@@ -22,4 +22,12 @@ public class Viaje {
     public LocalDateTime fechaSalida;
     public BigDecimal precio;
     public Integer asientosDisponibles;
+    public String nombre;
+    public String titulo;
+    public String hospedaje;
+    public String transporte;
+    public String tiempos;
+    public LocalDateTime fechaRegreso;
+    public BigDecimal precioAnterior;
+    public String imagenUrl;
 }
