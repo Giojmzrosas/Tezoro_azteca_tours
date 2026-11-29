@@ -1,0 +1,14 @@
+:root {
+  --navy: #0b3954;
+  --teal: #00a6a6;
+  --coral: #ee6c4d;
+  --yellow: #f4d35e;
+  --cream: #f7f7f2;
+  --white: #ffffff;
+  --ink: #102d3f;
+  --muted: #6d7478;
+  --shadow: 0 8px 25px rgba(11, 57, 84, 0.16);
+  --radius: 14px;
+  --font-display: 'Fresca', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --font-body: 'Segoe UI', Tahoma, Arial, sans-serif;
+}
