@@ -1,39 +1,54 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
+import { isAbortError } from '../services/api'
 import { getCart, removeCartItem, updateCartItem } from '../services/carrito'
 
+const EMPTY_CART = { id: null, items: [], total: 0 }
+
 export default function CartPage() {
-  const [cart, setCart] = useState({ id: null, items: [], total: 0 })
+  const [cart, setCart] = useState(EMPTY_CART)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState(null)
   const navigate = useNavigate()
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal) => {
     setLoading(true)
     setError('')
     try {
-      setCart(await getCart())
+      setCart(await getCart({ signal }))
     } catch (loadError) {
-      setError(loadError.message)
+      if (!isAbortError(loadError)) {
+        setError(loadError.message)
+      }
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    load()
+    const controller = new AbortController()
+    load(controller.signal)
+    return () => controller.abort()
   }, [load])
 
+  const refresh = async () => {
+    setCart(await getCart())
+    dispatchEvent(new Event('tat-cart'))
+  }
+
   const update = async (item, adultos) => {
-    if (adultos < 1 || busyId) return
+    if (adultos < 1 || busyId != null) {
+      return
+    }
     setBusyId(item.id)
     setError('')
     try {
       await updateCartItem(item.id, { adultos })
-      await load()
-      dispatchEvent(new Event('tat-cart'))
+      await refresh()
     } catch (updateError) {
       setError(updateError.message)
     } finally {
@@ -42,13 +57,14 @@ export default function CartPage() {
   }
 
   const remove = async (item) => {
-    if (busyId) return
+    if (busyId != null) {
+      return
+    }
     setBusyId(item.id)
     setError('')
     try {
       await removeCartItem(item.id)
-      await load()
-      dispatchEvent(new Event('tat-cart'))
+      await refresh()
     } catch (removeError) {
       setError(removeError.message)
     } finally {
@@ -65,7 +81,7 @@ export default function CartPage() {
           {error && (
             <div className="api-error">
               <p>{error}</p>
-              <button onClick={load}>Reintentar</button>
+              <button onClick={() => load()}>Reintentar</button>
             </div>
           )}
           {!loading && !error && cart.items.length === 0 && (
@@ -78,27 +94,32 @@ export default function CartPage() {
               <img src={item.imagen} alt={item.nombre} />
               <div>
                 <b>{item.nombre}</b>
-                <small>{item.fechas}</small>
+                {(item.origen || item.destino) && (
+                  <small>
+                    {item.origen} {item.origen && item.destino ? '→' : ''} {item.destino}
+                  </small>
+                )}
+                {item.fechas && <small>{item.fechas}</small>}
                 <small>{item.adultos} adulto(s)</small>
               </div>
               <strong>${Number(item.subtotal).toLocaleString('es-MX')} MXN</strong>
               <button
                 aria-label={`Restar adulto a ${item.nombre}`}
-                disabled={busyId === item.id || item.adultos <= 1}
+                disabled={busyId != null || item.adultos <= 1}
                 onClick={() => update(item, item.adultos - 1)}
               >
                 −
               </button>
               <button
                 aria-label={`Sumar adulto a ${item.nombre}`}
-                disabled={busyId === item.id}
+                disabled={busyId != null}
                 onClick={() => update(item, item.adultos + 1)}
               >
                 +
               </button>
               <button
                 aria-label={`Eliminar ${item.nombre}`}
-                disabled={busyId === item.id}
+                disabled={busyId != null}
                 onClick={() => remove(item)}
               >
                 🗑

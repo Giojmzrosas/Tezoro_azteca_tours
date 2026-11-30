@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login } from '../services/auth'
+import { consumeReturnPath } from '../services/session'
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' })
@@ -11,7 +12,9 @@ export default function LoginPage() {
 
   const submit = async (event) => {
     event.preventDefault()
-    if (busy) return
+    if (busy) {
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -19,7 +22,8 @@ export default function LoginPage() {
         email: form.email.trim(),
         password: form.password,
       })
-      navigate(location.state?.from || '/', { replace: true })
+      const returnPath = location.state?.from || consumeReturnPath() || '/'
+      navigate(returnPath, { replace: true })
     } catch (submitError) {
       setError(submitError.message)
     } finally {

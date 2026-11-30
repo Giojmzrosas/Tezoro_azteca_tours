@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import travelers from '../assets/travelers.jpg'
 import Layout from '../components/Layout'
 import SearchPanel from '../components/SearchPanel'
+import { isAbortError } from '../services/api'
 import { getHomeDestinations } from '../services/destinos'
 
 export default function HomePage() {
@@ -10,20 +11,26 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal) => {
     setLoading(true)
     setError('')
     try {
-      setItems(await getHomeDestinations())
+      setItems(await getHomeDestinations({ signal }))
     } catch (loadError) {
-      setError(loadError.message)
+      if (!isAbortError(loadError)) {
+        setError(loadError.message)
+      }
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    load()
+    const controller = new AbortController()
+    load(controller.signal)
+    return () => controller.abort()
   }, [load])
 
   return (
@@ -38,20 +45,35 @@ export default function HomePage() {
         {error && (
           <div className="api-error">
             <p>{error}</p>
-            <button onClick={load}>Reintentar</button>
+            <button onClick={() => load()}>Reintentar</button>
           </div>
         )}
         {!loading && !error && items.length === 0 && (
           <p className="center empty-state">No hay destinos destacados por ahora.</p>
         )}
         <div className="discover-grid">
-          {items.map((item) => (
-            <Link to="/viajes" className="discover-card" key={item.id}>
-              <img src={item.imagen} alt={item.nombre} />
-              <strong>{item.nombre}</strong>
-              <span>➜</span>
-            </Link>
-          ))}
+          {items.map((item) => {
+            const content = (
+              <>
+                <img src={item.imagen} alt={item.nombre || 'Destino'} />
+                <strong>{item.nombre || 'Destino por confirmar'}</strong>
+                {item.viajeId != null && <span>➜</span>}
+              </>
+            )
+            return item.viajeId != null ? (
+              <Link
+                to={`/destino/${item.viajeId}`}
+                className="discover-card"
+                key={item.id}
+              >
+                {content}
+              </Link>
+            ) : (
+              <article className="discover-card informative" key={item.id}>
+                {content}
+              </article>
+            )
+          })}
         </div>
       </section>
       <section className="content-section about-preview">

@@ -1,5 +1,5 @@
 import { request } from './api'
 
-export function getAboutContent() {
-  return request('/acerca')
+export function getAboutContent(options = {}) {
+  return request('/acerca', options)
 }

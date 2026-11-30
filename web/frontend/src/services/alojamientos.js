@@ -1,7 +1,7 @@
 import { request } from './api'
 import { resolveImage } from './imagenes'
 
-export async function searchLodging(filters = {}) {
+export async function searchLodging(filters = {}, options = {}) {
   const params = new URLSearchParams()
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -9,8 +9,9 @@ export async function searchLodging(filters = {}) {
     }
   })
   const query = params.toString()
-  const data = await request(`/alojamientos${query ? `?${query}` : ''}`)
-  return data.map((item) => ({
+  const data = await request(`/alojamientos${query ? `?${query}` : ''}`, options)
+  const items = Array.isArray(data) ? data : []
+  return items.map((item) => ({
     ...item,
     precio: item.precio_noche,
     imagen: resolveImage(item.imagen_url),

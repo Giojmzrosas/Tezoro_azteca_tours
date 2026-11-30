@@ -1,5 +1,6 @@
 export const TOKEN_KEY = 'token'
 export const NAME_KEY = 'nombre'
+export const RETURN_PATH_KEY = 'tat-return-path'
 
 export function getSession() {
   return {
@@ -18,4 +19,16 @@ export function clearSession() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(NAME_KEY)
   window.dispatchEvent(new Event('tat-session'))
+}
+
+export function saveReturnPath(path) {
+  if (path && !path.startsWith('/login')) {
+    sessionStorage.setItem(RETURN_PATH_KEY, path)
+  }
+}
+
+export function consumeReturnPath() {
+  const path = sessionStorage.getItem(RETURN_PATH_KEY)
+  sessionStorage.removeItem(RETURN_PATH_KEY)
+  return path
 }

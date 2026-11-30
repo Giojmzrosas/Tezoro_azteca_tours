@@ -20,13 +20,14 @@ export function mapViaje(viaje) {
   }
 }
 
-export async function getViajes() {
-  const data = await request('/viajes')
-  return data.map(mapViaje)
+export async function getViajes(options = {}) {
+  const data = await request('/viajes', options)
+  const items = Array.isArray(data) ? data : []
+  return items.map(mapViaje)
 }
 
-export async function getDestinationDetail(id) {
-  const data = await request(`/viajes/${id}`)
+export async function getDestinationDetail(id, options = {}) {
+  const data = await request(`/viajes/${id}`, options)
   return {
     ...data,
     viajeId: data.id,

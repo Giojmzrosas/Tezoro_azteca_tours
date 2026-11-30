@@ -1,26 +1,33 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getAboutContent } from '../services/acerca'
+import { isAbortError } from '../services/api'
 
 export default function AboutPage() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal) => {
     setLoading(true)
     setError('')
     try {
-      setData(await getAboutContent())
+      setData(await getAboutContent({ signal }))
     } catch (loadError) {
-      setError(loadError.message)
+      if (!isAbortError(loadError)) {
+        setError(loadError.message)
+      }
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    load()
+    const controller = new AbortController()
+    load(controller.signal)
+    return () => controller.abort()
   }, [load])
 
   return (
@@ -33,7 +40,7 @@ export default function AboutPage() {
       {error && (
         <div className="api-error">
           <p>{error}</p>
-          <button onClick={load}>Reintentar</button>
+          <button onClick={() => load()}>Reintentar</button>
         </div>
       )}
       {!loading && !error && !data && (
@@ -44,16 +51,16 @@ export default function AboutPage() {
           <div className="mission-grid">
             <article>
               <h2>Nuestra Misión</h2>
-              <p>{data.mision}</p>
+              <p>{data.mision || 'Información por confirmar.'}</p>
             </article>
             <article>
               <h2>Nuestra Visión</h2>
-              <p>{data.vision}</p>
+              <p>{data.vision || 'Información por confirmar.'}</p>
             </article>
           </div>
           <h1>¿Por qué viajar con nosotros?</h1>
           <div className="why-grid">
-            {data.motivos.map((motivo) => (
+            {(Array.isArray(data.motivos) ? data.motivos : []).map((motivo) => (
               <article key={motivo.titulo}>
                 <div>{motivo.icono}</div>
                 <h2>{motivo.titulo}</h2>

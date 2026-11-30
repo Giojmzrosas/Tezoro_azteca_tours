@@ -1,49 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
-import Layout from '../components/Layout'
 import DestinationCard from '../components/DestinationCard'
-import { getFavorites, toggleFavorite } from '../services/favoritos'
+import Layout from '../components/Layout'
+import useFavorites from '../hooks/useFavorites'
 
 export default function FavoritesPage() {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try {
-      setItems(await getFavorites())
-    } catch (loadError) {
-      setError(loadError.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const remove = async (item) => {
-    try {
-      setItems(await toggleFavorite(item, true))
-    } catch (removeError) {
-      setError(removeError.message)
-    }
-  }
+  const favorites = useFavorites()
 
   return (
     <Layout>
       <section className="favorites-page">
         <h1>Tus Destinos Favoritos</h1>
-        {loading && <p className="center">Cargando favoritos...</p>}
-        {error && (
+        {favorites.loading && <p className="center">Cargando favoritos...</p>}
+        {favorites.error && (
           <div className="api-error">
-            <p>{error}</p>
-            <button onClick={load}>Reintentar</button>
+            <p>{favorites.error}</p>
+            <button onClick={() => favorites.retry()}>Reintentar</button>
           </div>
         )}
-        {!loading && !error && items.length === 0 && (
+        {!favorites.loading && !favorites.error && favorites.items.length === 0 && (
           <div className="empty-favorites">
             <div className="map-icon">🗺️</div>
             <div>
@@ -54,13 +27,13 @@ export default function FavoritesPage() {
           </div>
         )}
         <div className="three-grid">
-          {items.map((item) => (
+          {favorites.items.map((item) => (
             <DestinationCard
               key={item.viajeId}
               item={item}
               favorite
-              onFavorite={remove}
-              to={`/destino/${item.viajeId}`}
+              favoriteBusy={favorites.isBusy(item)}
+              onFavorite={favorites.toggle}
               actionLabel="Ver viaje"
             />
           ))}

@@ -18,8 +18,17 @@ export default function SearchPanel({ preset = {} }) {
     event.preventDefault()
     const params = new URLSearchParams()
     if (destino) params.set('destino', destino)
-    if (mode === 'alojamiento' && mes) params.set('mes', mes)
-    if (mode === 'alojamiento' && personas) params.set('personas', personas)
+    if (mode === 'alojamiento' && mes) {
+      params.set('mes', mes)
+    }
+    const cantidad = Number(personas)
+    if (
+      (mode === 'alojamiento' || mode === 'paquetes') &&
+      Number.isInteger(cantidad) &&
+      cantidad >= 1
+    ) {
+      params.set('personas', cantidad)
+    }
     const query = params.toString()
     const target =
       mode === 'ofertas' ? '/ofertas' : mode === 'paquetes' ? '/paquetes' : '/alojamiento'

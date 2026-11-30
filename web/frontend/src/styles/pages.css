@@ -44,6 +44,10 @@
   transform: scale(1.04);
 }
 
+.discover-card.informative {
+  cursor: default;
+}
+
 .discover-card::after {
   content: '';
   position: absolute;
@@ -339,6 +343,20 @@
 .api-error {
   max-width: 600px;
   margin: 25px auto;
+  padding: 18px;
+  border: 1px solid rgba(238, 111, 87, 0.45);
+  border-radius: 10px;
+  background: #fff5f2;
+  text-align: center;
+}
+
+.api-error button {
+  padding: 0 22px;
+}
+
+.empty-state {
+  padding: 25px;
+  color: var(--muted);
   text-align: center;
 }
 
@@ -399,6 +417,23 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+
+.adult-selector {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 15px;
+  align-items: center;
+  margin: 20px 0;
+  font-weight: 800;
+}
+
+.adult-selector input {
+  min-height: 44px;
+  width: 90px;
+  padding: 0 10px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
 }
 
 .favorites-page h2,
@@ -666,6 +701,21 @@
   position: relative;
   display: grid;
   place-items: center;
+}
+
+.not-found-page {
+  min-height: 560px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.not-found-page h1 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 68px);
 }
 
 .success-ghost {

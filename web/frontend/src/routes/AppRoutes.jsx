@@ -7,6 +7,7 @@ import HomePage from '../pages/HomePage'
 import LodgingPage from '../pages/LodgingPage'
 import LoginPage from '../pages/Login'
 import MyTripsPage from '../pages/MisReservas'
+import NotFoundPage from '../pages/NotFoundPage'
 import OffersPage from '../pages/OffersPage'
 import PackagesPage from '../pages/PackagesPage'
 import PaymentPage from '../pages/PaymentPage'
@@ -35,7 +36,7 @@ export default function AppRoutes() {
       <Route path="/carrito" element={protect(<CartPage />)} />
       <Route path="/pago" element={protect(<PaymentPage />)} />
       <Route path="/pago-exitoso/:id" element={protect(<PaymentSuccessPage />)} />
-      <Route path="*" element={<HomePage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

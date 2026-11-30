@@ -1,9 +1,10 @@
 import { request } from './api'
 import { resolveImage } from './imagenes'
 
-export async function getFavorites() {
-  const data = await request('/favoritos')
-  return data.map((item) => ({
+export async function getFavorites(options = {}) {
+  const data = await request('/favoritos', options)
+  const items = Array.isArray(data) ? data : []
+  return items.map((item) => ({
     ...item,
     id: item.viaje_id,
     favoriteId: item.id,
@@ -23,13 +24,4 @@ export function removeFavorite(viajeId) {
   return request(`/favoritos/${viajeId}`, {
     method: 'DELETE',
   })
-}
-
-export async function toggleFavorite(item, favorite) {
-  if (favorite) {
-    await removeFavorite(item.viajeId || item.id)
-  } else {
-    await addFavorite(item.viajeId || item.id)
-  }
-  return getFavorites()
 }

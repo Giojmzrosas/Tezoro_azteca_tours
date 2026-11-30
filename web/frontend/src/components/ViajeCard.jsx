@@ -10,7 +10,7 @@ function formatDate(value) {
   }).format(date)
 }
 
-export default function ViajeCard({ item, favorite, onFavorite }) {
+export default function ViajeCard({ item, favorite, favoriteBusy, onFavorite }) {
   const origin = item.origen || 'Origen por confirmar'
   const destination = item.destino || item.nombre || 'Destino nacional'
   const available = Number(item.asientos_disponibles ?? 0)
@@ -22,6 +22,7 @@ export default function ViajeCard({ item, favorite, onFavorite }) {
         <button
           className="heart"
           aria-label={favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+          disabled={favoriteBusy}
           onClick={() => onFavorite(item)}
         >
           {favorite ? '♥' : '♡'}
@@ -45,7 +46,11 @@ export default function ViajeCard({ item, favorite, onFavorite }) {
           {available} asiento{available === 1 ? '' : 's'} disponible
           {available === 1 ? '' : 's'}
         </p>
-        <Link className="btn-ver-mas" to={`/destino/${item.id}`}>
+        <Link
+          className="btn-ver-mas"
+          to={`/destino/${item.id}`}
+          state={{ asientosDisponibles: available }}
+        >
           Ver detalle
         </Link>
       </div>

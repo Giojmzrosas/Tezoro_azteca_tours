@@ -1,26 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import Layout from '../components/Layout'
-import { resolveImage } from '../services/imagenes'
+import { isAbortError } from '../services/api'
 import { getReservas } from '../services/reservas'
 
 function formatDate(value) {
-  if (!value) return 'Fecha por confirmar'
+  if (!value) {
+    return 'Fecha por confirmar'
+  }
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
   return new Intl.DateTimeFormat('es-MX', {
     dateStyle: 'long',
     timeStyle: 'short',
   }).format(date)
-}
-
-function reservationImage(destination = '') {
-  const fileName = destination
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-  return resolveImage(`${fileName}.jpg`)
 }
 
 export default function MyTripsPage() {
@@ -28,20 +22,26 @@ export default function MyTripsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal) => {
     setLoading(true)
     setError('')
     try {
-      setItems(await getReservas())
+      setItems(await getReservas({ signal }))
     } catch (loadError) {
-      setError(loadError.message)
+      if (!isAbortError(loadError)) {
+        setError(loadError.message)
+      }
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    load()
+    const controller = new AbortController()
+    load(controller.signal)
+    return () => controller.abort()
   }, [load])
 
   return (
@@ -52,7 +52,7 @@ export default function MyTripsPage() {
         {error && (
           <div className="api-error">
             <p>{error}</p>
-            <button onClick={load}>Reintentar</button>
+            <button onClick={() => load()}>Reintentar</button>
           </div>
         )}
         {!loading && !error && items.length === 0 && (
@@ -60,17 +60,21 @@ export default function MyTripsPage() {
         )}
         {items.map((reservation) => (
           <article className="booking" key={reservation.id}>
-            <img src={reservationImage(reservation.destino)} alt={reservation.destino} />
+            <img
+              src={reservation.imagen}
+              alt={reservation.nombre || reservation.destino || 'Viaje'}
+            />
             <div>
-              <h2>
-                {reservation.origen} → {reservation.destino}
-              </h2>
+              <h2>{reservation.nombre || `Viaje #${reservation.viaje_id}`}</h2>
               <p>
+                {reservation.origen || 'Origen por confirmar'} →{' '}
+                {reservation.destino || 'Destino por confirmar'}
+                <br />
                 Fecha: {formatDate(reservation.fecha_salida)}
                 <br />
                 Asientos: {reservation.asientos}
                 <br />
-                Precio: ${Number(reservation.precio).toLocaleString('es-MX')} MXN
+                Precio: ${Number(reservation.precio || 0).toLocaleString('es-MX')} MXN
               </p>
             </div>
           </article>

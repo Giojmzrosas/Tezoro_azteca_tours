@@ -1,38 +1,76 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
-import { OrderSummary } from './CartPage'
+import { isAbortError } from '../services/api'
 import { getCart } from '../services/carrito'
 import { createPayment } from '../services/pagos'
+import { OrderSummary } from './CartPage'
+
+const EMPTY_CART = { id: null, items: [], total: 0 }
 
 export default function PaymentPage() {
-  const [cart, setCart] = useState({ id: null, items: [], total: 0 })
-  const [form, setForm] = useState({ nombre: '', tarjeta: '', vence: '', cvv: '' })
+  const [cart, setCart] = useState(EMPTY_CART)
+  const [form, setForm] = useState({
+    nombre: '',
+    tarjeta: '',
+    vence: '',
+    cvv: '',
+  })
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const formRef = useRef(null)
   const navigate = useNavigate()
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal) => {
     setLoading(true)
     setError('')
     try {
-      setCart(await getCart())
+      setCart(await getCart({ signal }))
     } catch (loadError) {
-      setError(loadError.message)
+      if (!isAbortError(loadError)) {
+        setError(loadError.message)
+      }
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    load()
+    const controller = new AbortController()
+    load(controller.signal)
+    return () => controller.abort()
   }, [load])
+
+  const clearCardFields = () => {
+    setForm((current) => ({
+      ...current,
+      tarjeta: '',
+      vence: '',
+      cvv: '',
+    }))
+  }
+
+  const refreshAfterFailure = async () => {
+    try {
+      setCart(await getCart())
+      dispatchEvent(new Event('tat-cart'))
+    } catch {
+      // Preserve the payment error, which is the actionable message for the user.
+    }
+  }
 
   const submit = async (event) => {
     event.preventDefault()
-    if (busy) return
+    if (busy) {
+      return
+    }
+    if (!cart.id || cart.items.length === 0) {
+      setError('Tu carrito está vacío.')
+      return
+    }
     if (!form.nombre.trim()) {
       setError('Ingresa el nombre del titular.')
       return
@@ -59,6 +97,8 @@ export default function PaymentPage() {
       navigate(`/pago-exitoso/${payment.id}`, { replace: true })
     } catch (paymentError) {
       setError(paymentError.message)
+      clearCardFields()
+      await refreshAfterFailure()
     } finally {
       setBusy(false)
     }
@@ -73,10 +113,10 @@ export default function PaymentPage() {
           {error && (
             <div className="api-error" role="alert">
               <p>{error}</p>
-              {!cart.id && <button onClick={load}>Reintentar</button>}
+              <button onClick={() => load()}>Reintentar</button>
             </div>
           )}
-          {!loading && !error && cart.items.length === 0 && (
+          {!loading && cart.items.length === 0 && (
             <p className="empty-state">Tu carrito está vacío.</p>
           )}
           {!loading && cart.items.length > 0 && (
@@ -87,7 +127,12 @@ export default function PaymentPage() {
                   required
                   autoComplete="cc-name"
                   value={form.nombre}
-                  onChange={(event) => setForm({ ...form, nombre: event.target.value })}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      nombre: event.target.value,
+                    })
+                  }
                 />
               </label>
               <label>
@@ -97,7 +142,12 @@ export default function PaymentPage() {
                   inputMode="numeric"
                   autoComplete="cc-number"
                   value={form.tarjeta}
-                  onChange={(event) => setForm({ ...form, tarjeta: event.target.value })}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      tarjeta: event.target.value,
+                    })
+                  }
                 />
               </label>
               <div>
@@ -108,7 +158,12 @@ export default function PaymentPage() {
                     placeholder="MM/AA"
                     autoComplete="cc-exp"
                     value={form.vence}
-                    onChange={(event) => setForm({ ...form, vence: event.target.value })}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        vence: event.target.value,
+                      })
+                    }
                   />
                 </label>
                 <label>
@@ -119,7 +174,12 @@ export default function PaymentPage() {
                     inputMode="numeric"
                     autoComplete="cc-csc"
                     value={form.cvv}
-                    onChange={(event) => setForm({ ...form, cvv: event.target.value })}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        cvv: event.target.value,
+                      })
+                    }
                   />
                 </label>
               </div>

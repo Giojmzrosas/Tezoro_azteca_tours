@@ -1,9 +1,22 @@
-import { clearSession, getSession } from './session'
+import { clearSession, getSession, saveReturnPath } from './session'
 
 const API_URL = import.meta.env.VITE_API_URL
 
+export class ApiError extends Error {
+  constructor(message, status = 0, data = null) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.data = data
+  }
+}
+
+export function isAbortError(error) {
+  return error?.name === 'AbortError'
+}
+
 export async function request(ruta, opciones = {}) {
-  const token = getSession().token
+  const requestToken = getSession().token
   const headers = {
     'Content-Type': 'application/json',
     ...opciones.headers,
@@ -13,7 +26,9 @@ export async function request(ruta, opciones = {}) {
     headers,
   }
 
-  if (token) headers.Authorization = `Bearer ${token}`
+  if (requestToken) {
+    headers.Authorization = `Bearer ${requestToken}`
+  }
   if (config.body && typeof config.body !== 'string') {
     config.body = JSON.stringify(config.body)
   }
@@ -21,8 +36,11 @@ export async function request(ruta, opciones = {}) {
   let response
   try {
     response = await fetch(`${API_URL}${ruta}`, config)
-  } catch {
-    throw new Error('No se pudo conectar con el servidor')
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error
+    }
+    throw new ApiError('No se pudo conectar con el servidor')
   }
 
   let data = null
@@ -35,11 +53,18 @@ export async function request(ruta, opciones = {}) {
   }
 
   if (!response.ok) {
-    if (response.status === 401 && token) {
+    if (response.status === 401 && requestToken && getSession().token === requestToken) {
+      saveReturnPath(
+        `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      )
       clearSession()
       window.location.assign('/login')
     }
-    throw new Error(data?.message || 'Ocurrió un error al procesar la solicitud')
+    throw new ApiError(
+      data?.message || 'Ocurrió un error al procesar la solicitud',
+      response.status,
+      data,
+    )
   }
 
   return data

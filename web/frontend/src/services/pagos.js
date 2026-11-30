@@ -10,6 +10,6 @@ export function createPayment(carritoId, paymentToken) {
   })
 }
 
-export function getPayment(id) {
-  return request(`/pagos/${id}`)
+export function getPayment(id, options = {}) {
+  return request(`/pagos/${id}`, options)
 }
