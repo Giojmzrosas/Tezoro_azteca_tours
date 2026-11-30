@@ -24,4 +24,5 @@ public class Paquete {
     public BigDecimal precio;
     public String imagenUrl;
     public String incluye;
+    public Long viajeId;
 }

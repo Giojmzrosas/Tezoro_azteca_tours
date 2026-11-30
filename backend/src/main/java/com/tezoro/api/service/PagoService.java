@@ -18,7 +18,9 @@ import com.tezoro.api.repository.ViajeRepository;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -73,12 +75,10 @@ public class PagoService {
                     "El carrito no tiene items");
         }
 
+        Map<Long, Viaje> viajesPorId = cargarViajes(elementos);
         BigDecimal total = BigDecimal.ZERO;
         for (CarritoItem item : elementos) {
-            Viaje viaje = viajes.findById(item.viajeId)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Viaje no encontrado"));
+            Viaje viaje = obtenerViaje(viajesPorId, item.viajeId);
             int actualizados = viajes.descontar(item.viajeId, item.adultos);
             if (actualizados == 0) {
                 throw new ResponseStatusException(
@@ -108,6 +108,27 @@ public class PagoService {
                         HttpStatus.NOT_FOUND,
                         "Pago no encontrado"));
         return convertir(pago);
+    }
+
+    private Map<Long, Viaje> cargarViajes(List<CarritoItem> elementos) {
+        List<Long> viajeIds = elementos.stream()
+                .map(item -> item.viajeId)
+                .distinct()
+                .toList();
+        Map<Long, Viaje> viajesPorId = new HashMap<>();
+        viajes.findAllById(viajeIds)
+                .forEach(viaje -> viajesPorId.put(viaje.id, viaje));
+        return viajesPorId;
+    }
+
+    private Viaje obtenerViaje(Map<Long, Viaje> viajesPorId, Long viajeId) {
+        Viaje viaje = viajesPorId.get(viajeId);
+        if (viaje == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Viaje no encontrado");
+        }
+        return viaje;
     }
 
     private void bloquearUsuario(Long usuarioId) {

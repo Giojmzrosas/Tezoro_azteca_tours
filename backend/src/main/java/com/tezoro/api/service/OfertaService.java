@@ -56,7 +56,8 @@ public class OfertaService {
                 oferta.precioOferta,
                 calcularDescuento(oferta),
                 oferta.imagenUrl,
-                oferta.vigenciaHasta);
+                oferta.vigenciaHasta,
+                oferta.viajeId);
     }
 
     private int calcularDescuento(Oferta oferta) {

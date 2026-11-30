@@ -2,13 +2,17 @@ package com.tezoro.api.service;
 
 import com.tezoro.api.dto.PaqueteRes;
 import com.tezoro.api.entity.Paquete;
+import com.tezoro.api.entity.Viaje;
 import com.tezoro.api.repository.PaqueteRepository;
+import com.tezoro.api.repository.ViajeRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -24,15 +28,22 @@ public class PaqueteService {
             ESPANOL);
 
     private final PaqueteRepository paquetes;
+    private final ViajeRepository viajes;
 
-    public PaqueteService(PaqueteRepository paquetes) {
+    public PaqueteService(
+            PaqueteRepository paquetes,
+            ViajeRepository viajes) {
         this.paquetes = paquetes;
+        this.viajes = viajes;
     }
 
     public List<PaqueteRes> listar(String destino, LocalDate fecha, Integer personas) {
         String destinoLimpio = limpiar(destino);
-        return buscar(destinoLimpio, fecha)
-                .stream()
+        List<Paquete> encontrados = buscar(destinoLimpio, fecha);
+        if (personas != null) {
+            encontrados = filtrarPorPersonas(encontrados, personas);
+        }
+        return encontrados.stream()
                 .map(this::convertir)
                 .toList();
     }
@@ -51,6 +62,31 @@ public class PaqueteService {
         return paquetes.findAllByOrderByFechaInicioAscIdAsc();
     }
 
+    private List<Paquete> filtrarPorPersonas(
+            List<Paquete> encontrados,
+            int personas) {
+        List<Long> viajeIds = encontrados.stream()
+                .map(paquete -> paquete.viajeId)
+                .filter(viajeId -> viajeId != null)
+                .distinct()
+                .toList();
+        Map<Long, Viaje> viajesPorId = new HashMap<>();
+        viajes.findAllById(viajeIds)
+                .forEach(viaje -> viajesPorId.put(viaje.id, viaje));
+        return encontrados.stream()
+                .filter(paquete -> paquete.viajeId != null)
+                .filter(paquete -> tieneDisponibilidad(
+                        viajesPorId.get(paquete.viajeId),
+                        personas))
+                .toList();
+    }
+
+    private boolean tieneDisponibilidad(Viaje viaje, int personas) {
+        return viaje != null
+                && viaje.asientosDisponibles != null
+                && viaje.asientosDisponibles >= personas;
+    }
+
     private PaqueteRes convertir(Paquete paquete) {
         return new PaqueteRes(
                 paquete.id,
@@ -59,7 +95,8 @@ public class PaqueteService {
                 formatearFechas(paquete.fechaInicio, paquete.fechaFin),
                 paquete.precio,
                 paquete.imagenUrl,
-                separarIncluye(paquete.incluye));
+                separarIncluye(paquete.incluye),
+                paquete.viajeId);
     }
 
     private String formatearFechas(LocalDate inicio, LocalDate fin) {

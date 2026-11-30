@@ -7,5 +7,10 @@ public record CarritoItemRes(
         Long viajeId,
         Integer adultos,
         BigDecimal precio,
-        BigDecimal subtotal) {
+        BigDecimal subtotal,
+        String nombre,
+        String origen,
+        String destino,
+        String fechas,
+        String imagenUrl) {
 }

@@ -24,7 +24,8 @@ public class DestinoService {
                         destino.nombre,
                         destino.imagenUrl,
                         destino.precio,
-                        destino.descripcion))
+                        destino.descripcion,
+                        destino.viajeId))
                 .toList();
     }
 }

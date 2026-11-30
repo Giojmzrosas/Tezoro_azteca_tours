@@ -7,5 +7,6 @@ public record DestinoDestacadoRes(
         String nombre,
         String imagenUrl,
         BigDecimal precio,
-        String descripcion) {
+        String descripcion,
+        Long viajeId) {
 }

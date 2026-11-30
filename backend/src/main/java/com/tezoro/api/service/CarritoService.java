@@ -12,7 +12,12 @@ import com.tezoro.api.repository.UsuarioRepository;
 import com.tezoro.api.repository.ViajeRepository;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -21,6 +26,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CarritoService {
+
+    private static final Locale ESPANOL = Locale.forLanguageTag("es-MX");
+    private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern(
+            "dd MMM",
+            ESPANOL);
+    private static final DateTimeFormatter DIA_MES_ANO = DateTimeFormatter.ofPattern(
+            "dd MMM yyyy",
+            ESPANOL);
 
     private final CarritoRepository carritos;
     private final CarritoItemRepository items;
@@ -41,9 +54,12 @@ public class CarritoService {
     @Transactional
     public CarritoRes obtener(Long usuarioId) {
         Carrito carrito = obtenerOCrearAbierto(usuarioId);
-        List<CarritoItemRes> respuestas = items.findByCarritoIdOrderById(carrito.id)
-                .stream()
-                .map(this::convertir)
+        List<CarritoItem> elementos = items.findByCarritoIdOrderById(carrito.id);
+        Map<Long, Viaje> viajesPorId = cargarViajes(elementos);
+        List<CarritoItemRes> respuestas = elementos.stream()
+                .map(item -> convertir(
+                        item,
+                        obtenerViaje(viajesPorId, item.viajeId)))
                 .toList();
         BigDecimal total = respuestas.stream()
                 .map(CarritoItemRes::subtotal)
@@ -58,7 +74,7 @@ public class CarritoService {
         CarritoItem item = items.findByCarritoIdAndViajeId(carrito.id, viaje.id)
                 .orElseGet(() -> crearItem(carrito.id, viaje.id));
         item.adultos += adultos;
-        return convertir(items.save(item));
+        return convertir(items.save(item), viaje);
     }
 
     @Transactional
@@ -67,7 +83,7 @@ public class CarritoService {
         CarritoItem item = items.findByIdAndCarritoId(itemId, carrito.id)
                 .orElseThrow(this::itemNoEncontrado);
         item.adultos = adultos;
-        return convertir(items.save(item));
+        return convertir(items.save(item), obtenerViaje(item.viajeId));
     }
 
     @Transactional
@@ -108,22 +124,72 @@ public class CarritoService {
         return item;
     }
 
-    private CarritoItemRes convertir(CarritoItem item) {
-        Viaje viaje = obtenerViaje(item.viajeId);
+    private CarritoItemRes convertir(CarritoItem item, Viaje viaje) {
         BigDecimal subtotal = viaje.precio.multiply(BigDecimal.valueOf(item.adultos));
         return new CarritoItemRes(
                 item.id,
                 item.viajeId,
                 item.adultos,
                 viaje.precio,
-                subtotal);
+                subtotal,
+                viaje.nombre,
+                viaje.origen,
+                viaje.destino,
+                formatearFechas(viaje),
+                viaje.imagenUrl);
+    }
+
+    private Map<Long, Viaje> cargarViajes(List<CarritoItem> elementos) {
+        List<Long> viajeIds = elementos.stream()
+                .map(item -> item.viajeId)
+                .distinct()
+                .toList();
+        Map<Long, Viaje> viajesPorId = new HashMap<>();
+        viajes.findAllById(viajeIds)
+                .forEach(viaje -> viajesPorId.put(viaje.id, viaje));
+        return viajesPorId;
+    }
+
+    private Viaje obtenerViaje(Map<Long, Viaje> viajesPorId, Long viajeId) {
+        Viaje viaje = viajesPorId.get(viajeId);
+        if (viaje == null) {
+            throw viajeNoEncontrado();
+        }
+        return viaje;
     }
 
     private Viaje obtenerViaje(Long viajeId) {
         return viajes.findById(viajeId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Viaje no encontrado"));
+                .orElseThrow(this::viajeNoEncontrado);
+    }
+
+    private String formatearFechas(Viaje viaje) {
+        if (viaje.fechaSalida == null || viaje.fechaRegreso == null) {
+            return null;
+        }
+        String salida = capitalizar(viaje.fechaSalida.format(DIA_MES));
+        String regreso = capitalizar(viaje.fechaRegreso.format(DIA_MES_ANO));
+        long noches = ChronoUnit.DAYS.between(
+                viaje.fechaSalida.toLocalDate(),
+                viaje.fechaRegreso.toLocalDate());
+        return salida + " - " + regreso + " (" + noches + " noches)";
+    }
+
+    private String capitalizar(String valor) {
+        int separador = valor.indexOf(' ');
+        if (separador < 0 || separador + 1 >= valor.length()) {
+            return valor;
+        }
+        int inicioMes = separador + 1;
+        return valor.substring(0, inicioMes)
+                + Character.toUpperCase(valor.charAt(inicioMes))
+                + valor.substring(inicioMes + 1);
+    }
+
+    private ResponseStatusException viajeNoEncontrado() {
+        return new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Viaje no encontrado");
     }
 
     private void bloquearUsuario(Long usuarioId) {

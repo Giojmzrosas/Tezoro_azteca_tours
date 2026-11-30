@@ -39,3 +39,12 @@ application-local.properties
 node_modules/
 hs_err_pid*.log
 replay_pid*.log
+
+# Backend (Java / Maven)
+target/
+application-local.properties
+HELP.md
+
+# Llaves de firma del APK
+*.jks
+*.keystore

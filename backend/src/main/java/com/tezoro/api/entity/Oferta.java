@@ -23,4 +23,5 @@ public class Oferta {
     public BigDecimal precioOferta;
     public String imagenUrl;
     public LocalDate vigenciaHasta;
+    public Long viajeId;
 }

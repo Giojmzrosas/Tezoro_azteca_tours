@@ -21,4 +21,5 @@ public class Destino {
     public String imagenUrl;
     public BigDecimal precio;
     public Boolean destacado;
+    public Long viajeId;
 }

@@ -9,5 +9,8 @@ public record ReservaDetalle(
         String origen,
         String destino,
         LocalDateTime fechaSalida,
-        BigDecimal precio) {
+        BigDecimal precio,
+        Long viajeId,
+        String nombre,
+        String imagenUrl) {
 }

@@ -10,5 +10,6 @@ public record PaqueteRes(
         String fechas,
         BigDecimal precio,
         String imagenUrl,
-        List<String> incluye) {
+        List<String> incluye,
+        Long viajeId) {
 }

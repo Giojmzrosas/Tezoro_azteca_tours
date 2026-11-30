@@ -10,5 +10,6 @@ public record OfertaRes(
         BigDecimal precioOferta,
         Integer descuento,
         String imagenUrl,
-        LocalDate vigencia) {
+        LocalDate vigencia,
+        Long viajeId) {
 }
