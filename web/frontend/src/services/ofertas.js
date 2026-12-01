@@ -3,11 +3,15 @@ import { resolveImage } from './imagenes'
 
 function queryString(filters = {}) {
   const params = new URLSearchParams()
-  Object.entries(filters).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      params.set(key, value)
-    }
-  })
+  const destino = String(filters.destino || '').trim()
+  const fecha = String(filters.fecha || '').trim()
+
+  if (destino) {
+    params.set('destino', destino)
+  }
+  if (fecha) {
+    params.set('fecha', fecha)
+  }
   const query = params.toString()
   return query ? `?${query}` : ''
 }

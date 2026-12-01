@@ -44,7 +44,7 @@
 
   .search-panel {
     grid-template-columns: 1fr 1fr;
-    padding: 72px 20px 24px;
+    padding: 24px 20px;
   }
 
   .search-panel .yellow-button {
@@ -107,20 +107,25 @@
     font-size: 28px;
   }
 
-  .search-panel {
+  .search-controls {
     margin-top: -28px;
+  }
+
+  .search-sections {
+    overflow-x: auto;
+    grid-template-columns: repeat(3, minmax(145px, 1fr));
+    padding-bottom: 5px;
+    scrollbar-width: thin;
+  }
+
+  .search-sections button {
+    min-height: 48px;
+  }
+
+  .search-panel {
     grid-template-columns: 1fr;
-    padding: 178px 16px 20px;
+    padding: 20px 16px;
     gap: 15px;
-  }
-
-  .search-tabs {
-    height: 156px;
-    grid-template-columns: 1fr;
-  }
-
-  .search-tabs button {
-    min-height: 52px;
   }
 
   .search-panel .yellow-button {

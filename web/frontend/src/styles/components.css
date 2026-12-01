@@ -108,13 +108,43 @@
   letter-spacing: 0.08em;
 }
 
-.search-panel {
-  width: min(1050px, calc(100% - 36px));
-  margin: -55px auto 60px;
+.search-controls {
+  margin: -55px auto 0;
   position: relative;
   z-index: 5;
-  min-height: 160px;
-  padding: 76px 32px 28px;
+}
+
+.search-sections {
+  width: min(1050px, calc(100% - 36px));
+  margin: 0 auto 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.search-sections button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 8px;
+  background: #082d43;
+  color: white;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.search-sections button span {
+  margin-right: 7px;
+}
+
+.search-sections button.active {
+  background: var(--coral);
+}
+
+.search-panel {
+  width: min(1050px, calc(100% - 36px));
+  margin: 0 auto 60px;
+  min-height: 108px;
+  padding: 28px 32px;
   background: var(--navy);
   border-radius: 12px;
   color: white;
@@ -123,30 +153,6 @@
   gap: 20px;
   align-items: end;
   box-shadow: var(--shadow);
-}
-
-.search-tabs {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 52px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-radius: 12px 12px 0 0;
-  overflow: hidden;
-}
-
-.search-tabs button {
-  border: 0;
-  background: #082d43;
-  color: white;
-  min-height: 52px;
-  font-weight: 700;
-}
-
-.search-tabs button.active {
-  background: var(--coral);
 }
 
 .search-panel label {
@@ -179,6 +185,11 @@
   padding: 12px 24px;
   text-decoration: none;
   text-align: center;
+}
+
+.yellow-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .coral-button {

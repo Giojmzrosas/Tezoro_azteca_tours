@@ -3,11 +3,19 @@ import { resolveImage } from './imagenes'
 
 export async function searchLodging(filters = {}, options = {}) {
   const params = new URLSearchParams()
-  Object.entries(filters).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      params.set(key, value)
-    }
-  })
+  const destino = String(filters.destino || '').trim()
+  const mes = String(filters.mes || '').trim()
+  const personas = Number(filters.personas)
+
+  if (destino) {
+    params.set('destino', destino)
+  }
+  if (mes) {
+    params.set('mes', mes)
+  }
+  if (Number.isInteger(personas) && personas >= 1) {
+    params.set('personas', personas)
+  }
   const query = params.toString()
   const data = await request(`/alojamientos${query ? `?${query}` : ''}`, options)
   const items = Array.isArray(data) ? data : []

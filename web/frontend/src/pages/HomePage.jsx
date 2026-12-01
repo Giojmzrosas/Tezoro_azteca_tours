@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import travelers from '../assets/travelers.jpg'
 import Layout from '../components/Layout'
-import SearchPanel from '../components/SearchPanel'
+import SearchExperience from '../components/SearchExperience'
 import { isAbortError } from '../services/api'
 import { getHomeDestinations } from '../services/destinos'
 
@@ -38,7 +38,7 @@ export default function HomePage() {
       <section className="hero">
         <h1>DESCUBRE EL TESORO DE VIAJAR</h1>
       </section>
-      <SearchPanel />
+      <SearchExperience />
       <section className="content-section">
         <h2>Descubrir</h2>
         {loading && <p className="center">Cargando destinos...</p>}

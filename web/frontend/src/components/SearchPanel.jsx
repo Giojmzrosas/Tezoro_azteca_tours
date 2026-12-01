@@ -1,78 +1,48 @@
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useMemo } from 'react'
+import { getMonthOptions } from '../utils/searchState'
 
-export default function SearchPanel({ preset = {} }) {
-  const location = useLocation()
-  const initialMode = location.pathname.includes('ofertas')
-    ? 'ofertas'
-    : location.pathname.includes('paquetes')
-      ? 'paquetes'
-      : 'alojamiento'
-  const [mode, setMode] = useState(initialMode)
-  const [destino, setDestino] = useState(preset.destino || '')
-  const [mes, setMes] = useState(preset.mes || '')
-  const [personas, setPersonas] = useState(preset.personas || '')
-  const navigate = useNavigate()
+export default function SearchPanel({ filters, loading, onChange, onSubmit }) {
+  const monthOptions = useMemo(() => getMonthOptions(), [])
 
   const submit = (event) => {
     event.preventDefault()
-    const params = new URLSearchParams()
-    if (destino) params.set('destino', destino)
-    if (mode === 'alojamiento' && mes) {
-      params.set('mes', mes)
+    if (!loading) {
+      onSubmit()
     }
-    const cantidad = Number(personas)
-    if (
-      (mode === 'alojamiento' || mode === 'paquetes') &&
-      Number.isInteger(cantidad) &&
-      cantidad >= 1
-    ) {
-      params.set('personas', cantidad)
-    }
-    const query = params.toString()
-    const target =
-      mode === 'ofertas' ? '/ofertas' : mode === 'paquetes' ? '/paquetes' : '/alojamiento'
-    navigate(`${target}${query ? `?${query}` : ''}`)
+  }
+
+  const updateFilter = (event) => {
+    onChange({
+      ...filters,
+      [event.target.name]: event.target.value,
+    })
   }
 
   return (
     <form className="search-panel" onSubmit={submit}>
-      <div className="search-tabs">
-        {[
-          ['alojamiento', '▰ Alojamiento'],
-          ['ofertas', '✺ Ofertas'],
-          ['paquetes', '◈ Paquetes'],
-        ].map(([value, label]) => (
-          <button
-            type="button"
-            className={mode === value ? 'active' : ''}
-            key={value}
-            onClick={() => setMode(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       <label>
         Destino
         <input
-          value={destino}
-          onChange={(event) => setDestino(event.target.value)}
+          name="destino"
+          value={filters.destino}
+          onChange={updateFilter}
           placeholder="Playa"
         />
       </label>
       <label>
         Mes de Viaje
-        <select value={mes} onChange={(event) => setMes(event.target.value)}>
+        <select name="fecha" value={filters.fecha} onChange={updateFilter}>
           <option value="">Selecciona</option>
-          <option value="Diciembre">Diciembre</option>
-          <option value="Enero">Enero</option>
-          <option value="Febrero">Febrero</option>
+          {monthOptions.map((option) => (
+            <option value={option.value} key={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
       </label>
       <label>
         Personas
-        <select value={personas} onChange={(event) => setPersonas(event.target.value)}>
+        <select name="personas" value={filters.personas} onChange={updateFilter}>
           <option value="">Selecciona</option>
           <option value="1">1 persona</option>
           <option value="2">2 personas</option>
@@ -80,7 +50,9 @@ export default function SearchPanel({ preset = {} }) {
           <option value="4">4 personas</option>
         </select>
       </label>
-      <button className="yellow-button">BUSCAR</button>
+      <button className="yellow-button" disabled={loading}>
+        {loading ? 'BUSCANDO...' : 'BUSCAR'}
+      </button>
     </form>
   )
 }
