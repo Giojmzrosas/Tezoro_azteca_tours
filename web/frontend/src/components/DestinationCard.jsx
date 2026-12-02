@@ -15,12 +15,6 @@ export default function DestinationCard({
     <article className="destination-card">
       <img src={item.imagen} alt={item.nombre || 'Destino'} />
       <div className="card-name">{item.nombre || 'Destino por confirmar'}</div>
-      {item.precio != null && (
-        <div className="card-price">
-          ${Number(item.precio).toLocaleString('es-MX')}mx
-          <small>Precio final por persona</small>
-        </div>
-      )}
       {viajeId != null && onFavorite && (
         <button
           className="heart"
@@ -31,13 +25,21 @@ export default function DestinationCard({
           {favorite ? '♥' : '♡'}
         </button>
       )}
-      {target ? (
-        <Link to={target} className="btn-ver-mas">
-          {actionLabel}
-        </Link>
-      ) : (
-        <span className="card-note">Información disponible próximamente</span>
-      )}
+      <div className="card-precio-accion">
+        {item.precio != null && (
+          <div className="card-price">
+            ${Number(item.precio).toLocaleString('es-MX')}mx
+            <small>Precio final por persona</small>
+          </div>
+        )}
+        {target ? (
+          <Link to={target} className="btn-ver-mas">
+            {actionLabel}
+          </Link>
+        ) : (
+          <span className="card-note">Información disponible próximamente</span>
+        )}
+      </div>
     </article>
   )
 }

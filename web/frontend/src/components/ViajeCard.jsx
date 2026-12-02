@@ -35,24 +35,26 @@ export default function ViajeCard({ item, favorite, favoriteBusy, onFavorite }) 
           <span>{destination}</span>
         </div>
         <p className="viaje-date">{formatDate(item.fecha_salida)}</p>
-        <div className="card-price">
-          {Number(item.precio || 0).toLocaleString('es-MX', {
-            style: 'currency',
-            currency: 'MXN',
-          })}
-          <small>Precio por persona</small>
-        </div>
         <p className="viaje-seats">
           {available} asiento{available === 1 ? '' : 's'} disponible
           {available === 1 ? '' : 's'}
         </p>
-        <Link
-          className="btn-ver-mas"
-          to={`/destino/${item.id}`}
-          state={{ asientosDisponibles: available }}
-        >
-          Ver detalle
-        </Link>
+        <div className="card-precio-accion">
+          <div className="card-price">
+            {Number(item.precio || 0).toLocaleString('es-MX', {
+              style: 'currency',
+              currency: 'MXN',
+            })}
+            <small>Precio por persona</small>
+          </div>
+          <Link
+            className="btn-ver-mas"
+            to={`/destino/${item.id}`}
+            state={{ asientosDisponibles: available }}
+          >
+            Ver detalle
+          </Link>
+        </div>
       </div>
     </article>
   )
