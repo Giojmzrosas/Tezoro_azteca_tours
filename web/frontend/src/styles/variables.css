@@ -23,8 +23,11 @@
   --font-size-card-price: 25px;
   --font-size-card-caption: 11px;
   --font-size-card-note: 14px;
-  --primary-button: #176b50;
-  --primary-button-hover: #104c39;
+  --primary-button: var(--navy);
+  --primary-button-hover: var(--coral);
+  --primary-button-text: var(--white);
+  --primary-button-hover-text: var(--ink);
+  --modal-overlay: rgba(16, 45, 63, 0.72);
   --transition-standard: 0.3s;
   --font-display: 'Fresca', 'Trebuchet MS', 'Segoe UI', sans-serif;
   --font-body: 'Segoe UI', Tahoma, Arial, sans-serif;

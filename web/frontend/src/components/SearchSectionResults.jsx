@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import DestinationCard from './DestinationCard'
+import LineasSeguras from './LineasSeguras'
 import { searchLodging } from '../services/alojamientos'
 import { isAbortError } from '../services/api'
 import { getOffers } from '../services/ofertas'
@@ -14,14 +15,16 @@ const SECTION_CONFIG = {
     request: searchLodging,
   },
   ofertas: {
-    title: 'Ofertas',
+    title: 'Descubrir Ofertas',
+    subtitle: 'Paquetes Imperdibles',
     loading: 'Buscando ofertas...',
     empty: 'No hay ofertas vigentes para esos filtros.',
     gridClass: 'three-grid',
     request: getOffers,
   },
   paquetes: {
-    title: 'Paquetes',
+    title: 'Descubrir Paquetes',
+    subtitle: 'Viajes Todo Incluido',
     loading: 'Buscando paquetes...',
     empty: 'No encontramos paquetes con esos filtros.',
     gridClass: 'three-grid package-grid',
@@ -88,17 +91,21 @@ export default function SearchSectionResults({
         <p className="center empty-state">{config.empty}</p>
       )}
       {!loading && !error && (
-        <div className={config.gridClass}>
-          {items.map((item) => (
-            <DestinationCard
-              item={item}
-              key={`${activeSection}-${item.id}`}
-              to={activeSection === 'alojamiento' ? '/viajes' : undefined}
-              actionLabel={activeSection === 'alojamiento' ? 'Ver viajes' : undefined}
-            />
-          ))}
-        </div>
+        <>
+          {config.subtitle && <h3>{config.subtitle}</h3>}
+          <div className={config.gridClass}>
+            {items.map((item) => (
+              <DestinationCard
+                item={item}
+                key={`${activeSection}-${item.id}`}
+                to={activeSection === 'alojamiento' ? '/viajes' : undefined}
+                actionLabel={activeSection === 'alojamiento' ? 'Ver viajes' : undefined}
+              />
+            ))}
+          </div>
+        </>
       )}
+      {activeSection === 'ofertas' && <LineasSeguras />}
     </section>
   )
 }
