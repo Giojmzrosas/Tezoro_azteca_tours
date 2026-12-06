@@ -31,9 +31,16 @@ public class ViajeService {
         this.viajes = viajes;
     }
 
-    public List<ViajeListaRes> listarDisponibles() {
+    public List<ViajeListaRes> listarDisponibles(
+            String tipoValor,
+            String mesValor,
+            String personasValor) {
+        String tipo = FiltrosBusqueda.tipo(tipoValor);
+        Integer mes = FiltrosBusqueda.mes(mesValor);
+        Integer personas = FiltrosBusqueda.personas(personasValor);
         return viajes.findByAsientosDisponiblesGreaterThanOrderByFechaSalida(0)
                 .stream()
+                .filter(viaje -> FiltrosBusqueda.coincide(viaje, tipo, mes, personas))
                 .map(viaje -> new ViajeListaRes(
                         viaje.id,
                         viaje.origen,

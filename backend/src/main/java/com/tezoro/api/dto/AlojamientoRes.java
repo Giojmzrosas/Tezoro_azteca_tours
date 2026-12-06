@@ -8,5 +8,6 @@ public record AlojamientoRes(
         String destino,
         BigDecimal precioNoche,
         Boolean disponibilidad,
-        String imagenUrl) {
+        String imagenUrl,
+        Long viajeId) {
 }

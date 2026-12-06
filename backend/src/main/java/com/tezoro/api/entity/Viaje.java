@@ -19,6 +19,7 @@ public class Viaje {
 
     public String origen;
     public String destino;
+    public String tipo;
     public LocalDateTime fechaSalida;
     public BigDecimal precio;
     public Integer asientosDisponibles;

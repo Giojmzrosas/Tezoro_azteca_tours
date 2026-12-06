@@ -18,8 +18,10 @@ public class Alojamiento {
 
     public String nombre;
     public String destino;
+    public String tipo;
     public BigDecimal precioNoche;
     public Integer capacidad;
     public Boolean disponible;
     public String imagenUrl;
+    public Long viajeId;
 }

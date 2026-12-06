@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS viajes (
     id BIGSERIAL PRIMARY KEY,
     origen VARCHAR(100) NOT NULL,
     destino VARCHAR(100) NOT NULL,
+    tipo VARCHAR(20) NOT NULL DEFAULT 'ciudad'
+        CONSTRAINT viajes_tipo_check CHECK (tipo IN ('pueblo_magico', 'ciudad', 'playa')),
     fecha_salida TIMESTAMP NOT NULL,
     precio NUMERIC(10, 2) NOT NULL,
     asientos_disponibles INT NOT NULL,
@@ -67,10 +69,13 @@ CREATE TABLE IF NOT EXISTS alojamientos (
     id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     destino VARCHAR(100) NOT NULL,
+    tipo VARCHAR(20) NOT NULL DEFAULT 'ciudad'
+        CONSTRAINT alojamientos_tipo_check CHECK (tipo IN ('pueblo_magico', 'ciudad', 'playa')),
     precio_noche NUMERIC(10, 2) NOT NULL,
     capacidad INT NOT NULL,
     disponible BOOLEAN NOT NULL DEFAULT TRUE,
-    imagen_url VARCHAR(255)
+    imagen_url VARCHAR(255),
+    viaje_id BIGINT REFERENCES viajes(id)
 );
 
 CREATE TABLE IF NOT EXISTS favoritos (
@@ -253,7 +258,9 @@ SELECT
     DATE '2027-01-18',
     3700.00,
     'oaxaca.jpg',
-    'Autobús de Turismo Tesoro Azteca (Viaje redondo);Hospedaje'
+    'Autobús de Turismo Tesoro Azteca (Viaje redondo);Hospedaje en Oaxaca;'
+        || 'Recorrido por el centro histórico;Visita a Monte Albán;'
+        || 'Experiencia gastronómica oaxaqueña'
 WHERE NOT EXISTS (
     SELECT 1 FROM paquetes WHERE nombre = 'Oaxaca, México' AND imagen_url = 'oaxaca.jpg'
 );
@@ -274,7 +281,9 @@ SELECT
     DATE '2027-02-08',
     1970.00,
     'chiapas.jpg',
-    'Autobús de Turismo Tesoro Azteca (Viaje redondo);Hospedaje'
+    'Autobús de Turismo Tesoro Azteca (Viaje redondo);Hospedaje en Chiapas;'
+        || 'Recorrido por San Cristóbal de las Casas;'
+        || 'Visita al Cañón del Sumidero;Guía local'
 WHERE NOT EXISTS (
     SELECT 1 FROM paquetes WHERE nombre = 'Chiapas' AND imagen_url = 'chiapas.jpg'
 );
@@ -296,7 +305,8 @@ SELECT
     2400.00,
     'package-cancun.jpg',
     'Hotel Krystal Grand Cancún (Todo Incluido);'
-        || 'Autobús de Turismo Tesoro Azteca (Viaje redondo)'
+        || 'Autobús de Turismo Tesoro Azteca (Viaje redondo);'
+        || 'Acceso a playa;Alimentos incluidos;Actividades recreativas'
 WHERE NOT EXISTS (
     SELECT 1
     FROM paquetes
@@ -616,3 +626,85 @@ SET viaje_id = (
         COALESCE(NULLIF(oferta.destino, ''), oferta.nombre)
     )
 );
+
+-- Keep seeded and generated rows classified consistently with migracion_004.sql.
+UPDATE viajes SET tipo = CASE
+    WHEN LOWER(TRIM(destino)) = 'teotihuacán' THEN 'pueblo_magico'
+    WHEN LOWER(TRIM(destino)) IN (
+        'cancún', 'puerto vallarta', 'caribe', 'ixtapa zihuatanejo'
+    ) THEN 'playa'
+    ELSE 'ciudad'
+END;
+
+UPDATE alojamientos SET tipo = CASE
+    WHEN LOWER(TRIM(destino)) IN ('playa', 'cancún') THEN 'playa'
+    WHEN LOWER(TRIM(destino)) = 'teotihuacán' THEN 'pueblo_magico'
+    ELSE 'ciudad'
+END;
+
+-- Resolve each lodging first by destination, then by type.
+-- Create only when no matching destination and no matching type exists.
+INSERT INTO viajes (
+    origen, destino, tipo, fecha_salida, precio, asientos_disponibles,
+    nombre, titulo, hospedaje, transporte, tiempos, fecha_regreso, imagen_url
+)
+SELECT
+    'Ciudad de México', fuente.destino, fuente.tipo,
+    CURRENT_DATE + TIME '08:00' + INTERVAL '60 days',
+    fuente.precio_noche, 40, fuente.nombre,
+    'Viaje a ' || fuente.destino, fuente.nombre,
+    'Traslado redondo en autobús desde Ciudad de México',
+    'Salida matutina y regreso al cuarto día',
+    CURRENT_DATE + TIME '08:00' + INTERVAL '64 days', fuente.imagen_url
+FROM (
+    SELECT DISTINCT ON (LOWER(TRIM(a.destino)), a.tipo)
+        a.destino, a.tipo, a.nombre, a.precio_noche, a.imagen_url
+    FROM alojamientos a
+    WHERE NOT EXISTS (
+        SELECT 1 FROM viajes v
+        WHERE LOWER(TRIM(v.destino)) = LOWER(TRIM(a.destino))
+    )
+      AND NOT EXISTS (SELECT 1 FROM viajes v WHERE v.tipo = a.tipo)
+    ORDER BY LOWER(TRIM(a.destino)), a.tipo, a.id
+) fuente
+WHERE NOT EXISTS (
+    SELECT 1 FROM viajes v
+    WHERE LOWER(TRIM(v.destino)) = LOWER(TRIM(fuente.destino))
+);
+
+UPDATE alojamientos a
+SET viaje_id = (
+    SELECT v.id FROM viajes v
+    ORDER BY CASE
+        WHEN LOWER(TRIM(v.destino)) = LOWER(TRIM(a.destino)) THEN 0
+        WHEN v.tipo = a.tipo THEN 1
+        ELSE 2
+    END, v.id
+    LIMIT 1
+)
+WHERE a.viaje_id IS NULL;
+
+UPDATE paquetes p
+SET incluye = CASE LOWER(TRIM(p.destino))
+    WHEN 'oaxaca' THEN
+        'Hospedaje: tres noches en habitación compartida cerca del centro;'
+        || 'Guía: caminata comentada por calles y plazas históricas;'
+        || 'Entradas: acceso a una zona arqueológica durante la excursión;'
+        || 'Comida: desayuno ligero cada mañana y una degustación regional;'
+        || 'Transporte: traslado terrestre de ida y vuelta desde Ciudad de México'
+    WHEN 'chiapas' THEN
+        'Hospedaje: tres noches en alojamiento de montaña;'
+        || 'Recorrido: paseo por calles y mercados de San Cristóbal;'
+        || 'Actividades: visita en lancha al cañón, sujeta al clima;'
+        || 'Guía: acompañamiento local durante la excursión natural;'
+        || 'Transporte: trayectos terrestres entre las paradas del itinerario'
+    WHEN 'cancún' THEN
+        'Hospedaje: cinco noches en habitación cercana a la costa;'
+        || 'Actividades: tiempo para nadar en playa y una salida en kayak;'
+        || 'Comida: desayuno diario y dos almuerzos durante las salidas;'
+        || 'Fotografías: selección digital de imágenes tomadas en la excursión;'
+        || 'Transporte: traslado terrestre de llegada y regreso en el destino'
+    ELSE p.incluye
+END
+WHERE LOWER(TRIM(p.destino)) IN ('oaxaca', 'chiapas', 'cancún');
+

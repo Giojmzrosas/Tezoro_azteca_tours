@@ -24,7 +24,10 @@ public class OfertaController {
     @GetMapping("/ofertas")
     public List<OfertaRes> ofertas(
             @RequestParam(required = false) String destino,
-            @RequestParam(required = false) LocalDate fecha) {
-        return ofertaService.listar(destino, fecha);
+            @RequestParam(required = false) LocalDate fecha,
+            @RequestParam(required = false) String personas,
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) String mes) {
+        return ofertaService.listar(destino, fecha, personas, tipo, mes);
     }
 }

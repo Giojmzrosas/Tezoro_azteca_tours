@@ -24,7 +24,8 @@ public class AlojamientoController {
     public List<AlojamientoRes> alojamientos(
             @RequestParam(required = false) String destino,
             @RequestParam(required = false) String mes,
-            @RequestParam(required = false) Integer personas) {
-        return alojamientoService.listar(destino, mes, personas);
+            @RequestParam(required = false) String personas,
+            @RequestParam(required = false) String tipo) {
+        return alojamientoService.listar(destino, mes, personas, tipo);
     }
 }

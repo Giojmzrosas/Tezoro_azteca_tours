@@ -20,17 +20,23 @@ public class AlojamientoService {
     public List<AlojamientoRes> listar(
             String destino,
             String mes,
-            Integer personas) {
+            String personasValor,
+            String tipoValor) {
+        String tipo = FiltrosBusqueda.tipo(tipoValor);
+        FiltrosBusqueda.mes(mes);
+        Integer personas = FiltrosBusqueda.personas(personasValor);
         String destinoLimpio = limpiar(destino);
         return buscar(destinoLimpio, personas)
                 .stream()
+                .filter(alojamiento -> tipo == null || tipo.equals(alojamiento.tipo))
                 .map(alojamiento -> new AlojamientoRes(
                         alojamiento.id,
                         alojamiento.nombre,
                         alojamiento.destino,
                         alojamiento.precioNoche,
                         alojamiento.disponible,
-                        alojamiento.imagenUrl))
+                        alojamiento.imagenUrl,
+                        alojamiento.viajeId))
                 .toList();
     }
 

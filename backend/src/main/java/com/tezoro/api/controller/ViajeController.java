@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,8 +23,11 @@ public class ViajeController {
     }
 
     @GetMapping("/viajes")
-    public List<ViajeListaRes> viajes() {
-        return viajeService.listarDisponibles();
+    public List<ViajeListaRes> viajes(
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) String mes,
+            @RequestParam(required = false) String personas) {
+        return viajeService.listarDisponibles(tipo, mes, personas);
     }
 
     @GetMapping("/viajes/{id}")

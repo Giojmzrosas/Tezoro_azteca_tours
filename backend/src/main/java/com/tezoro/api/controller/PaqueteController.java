@@ -25,7 +25,9 @@ public class PaqueteController {
     public List<PaqueteRes> paquetes(
             @RequestParam(required = false) String destino,
             @RequestParam(required = false) LocalDate fecha,
-            @RequestParam(required = false) Integer personas) {
-        return paqueteService.listar(destino, fecha, personas);
+            @RequestParam(required = false) String personas,
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) String mes) {
+        return paqueteService.listar(destino, fecha, personas, tipo, mes);
     }
 }

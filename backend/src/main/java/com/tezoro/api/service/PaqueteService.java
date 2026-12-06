@@ -37,11 +37,16 @@ public class PaqueteService {
         this.viajes = viajes;
     }
 
-    public List<PaqueteRes> listar(String destino, LocalDate fecha, Integer personas) {
+    public List<PaqueteRes> listar(
+            String destino, LocalDate fecha, String personasValor, String tipoValor,
+            String mesValor) {
+        String tipo = FiltrosBusqueda.tipo(tipoValor);
+        Integer mes = FiltrosBusqueda.mes(mesValor);
+        Integer personas = FiltrosBusqueda.personas(personasValor);
         String destinoLimpio = limpiar(destino);
         List<Paquete> encontrados = buscar(destinoLimpio, fecha);
-        if (personas != null) {
-            encontrados = filtrarPorPersonas(encontrados, personas);
+        if (tipo != null || mes != null || personas != null) {
+            encontrados = filtrarPorViaje(encontrados, tipo, mes, personas);
         }
         return encontrados.stream()
                 .map(this::convertir)
@@ -62,9 +67,8 @@ public class PaqueteService {
         return paquetes.findAllByOrderByFechaInicioAscIdAsc();
     }
 
-    private List<Paquete> filtrarPorPersonas(
-            List<Paquete> encontrados,
-            int personas) {
+    private List<Paquete> filtrarPorViaje(
+            List<Paquete> encontrados, String tipo, Integer mes, Integer personas) {
         List<Long> viajeIds = encontrados.stream()
                 .map(paquete -> paquete.viajeId)
                 .filter(viajeId -> viajeId != null)
@@ -75,16 +79,9 @@ public class PaqueteService {
                 .forEach(viaje -> viajesPorId.put(viaje.id, viaje));
         return encontrados.stream()
                 .filter(paquete -> paquete.viajeId != null)
-                .filter(paquete -> tieneDisponibilidad(
-                        viajesPorId.get(paquete.viajeId),
-                        personas))
+                .filter(paquete -> FiltrosBusqueda.coincide(
+                        viajesPorId.get(paquete.viajeId), tipo, mes, personas))
                 .toList();
-    }
-
-    private boolean tieneDisponibilidad(Viaje viaje, int personas) {
-        return viaje != null
-                && viaje.asientosDisponibles != null
-                && viaje.asientosDisponibles >= personas;
     }
 
     private PaqueteRes convertir(Paquete paquete) {
