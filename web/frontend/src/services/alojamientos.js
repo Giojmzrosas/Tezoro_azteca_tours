@@ -3,27 +3,33 @@ import { resolveImage } from './imagenes'
 
 export async function searchLodging(filters = {}, options = {}) {
   const params = new URLSearchParams()
-  const destino = String(filters.destino || '').trim()
-  const mes = String(filters.mes || '').trim()
-  const personas = Number(filters.personas)
-
-  if (destino) {
-    params.set('destino', destino)
-  }
-  if (mes) {
-    params.set('mes', mes)
-  }
-  if (Number.isInteger(personas) && personas >= 1) {
-    params.set('personas', personas)
-  }
+  if (filters.tipo) params.set('tipo', filters.tipo)
+  if (filters.personas) params.set('personas', filters.personas)
   const query = params.toString()
   const data = await request(`/alojamientos${query ? `?${query}` : ''}`, options)
   const items = Array.isArray(data) ? data : []
   return items.map((item) => ({
     ...item,
+    viajeId: item.viaje_id ?? null,
     precio: item.precio_noche,
     imagen: resolveImage(item.imagen_url),
   }))
+}
+
+export async function getLodgingDetail(id, options = {}) {
+  // The API exposes a collection, not a single-lodging endpoint.
+  const data = await request('/alojamientos', options)
+  const item = (Array.isArray(data) ? data : []).find(
+    (entry) => String(entry.id) === String(id),
+  )
+  return item
+    ? {
+        ...item,
+        viajeId: item.viaje_id ?? null,
+        precio: item.precio_noche,
+        imagen: resolveImage(item.imagen_url),
+      }
+    : null
 }
 
 export function getLodgingOptions() {

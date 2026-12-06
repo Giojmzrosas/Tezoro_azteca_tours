@@ -20,8 +20,10 @@ export function mapViaje(viaje) {
   }
 }
 
-export async function getViajes(options = {}) {
-  const data = await request('/viajes', options)
+export async function getViajes(filters = {}, options = {}) {
+  const params = new URLSearchParams(filters)
+  const query = params.size ? `?${params}` : ''
+  const data = await request(`/viajes${query}`, options)
   const items = Array.isArray(data) ? data : []
   return items.map(mapViaje)
 }

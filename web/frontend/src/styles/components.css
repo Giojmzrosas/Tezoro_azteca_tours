@@ -15,6 +15,8 @@
   display: flex;
   align-items: center;
   overflow: hidden;
+  background: var(--logo-bg);
+  border-radius: var(--radius-button);
 }
 
 .brand img {
@@ -39,7 +41,7 @@
 
 .main-nav a.active:not(.login-pill),
 .main-nav a:hover {
-  border-bottom-color: var(--coral);
+  border-bottom-color: var(--accent-text);
 }
 
 .login-pill,
@@ -70,8 +72,8 @@
 }
 
 .site-footer {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--footer-bg);
+  color: var(--footer-text);
   min-height: 168px;
   text-align: center;
   padding: 35px 20px 22px;
@@ -83,7 +85,7 @@
 .site-footer a,
 .socials,
 .socials span {
-  color: var(--white);
+  color: var(--footer-text);
 }
 
 .site-footer a {
@@ -117,17 +119,17 @@
 .hero {
   height: 390px;
   background:
-    linear-gradient(90deg, rgba(11, 57, 84, 0.72), rgba(11, 57, 84, 0.1)),
+    var(--hero-overlay),
     url('../assets/hero.jpg') center 43% / cover;
   display: grid;
   place-items: center;
 }
 
 .hero h1 {
-  color: white;
+  color: var(--panel-text);
   font-size: clamp(28px, 4vw, 58px);
   text-align: center;
-  text-shadow: 0 3px 12px #000;
+  text-shadow: 0 3px 12px var(--image-shadow);
   letter-spacing: 0.08em;
 }
 
@@ -149,8 +151,8 @@
   min-height: 52px;
   border: 0;
   border-radius: 8px;
-  background: #082d43;
-  color: white;
+  background: var(--panel-bg);
+  color: var(--panel-text);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -161,6 +163,7 @@
 
 .search-sections button.active {
   background: var(--coral);
+  color: var(--on-coral);
 }
 
 .search-panel {
@@ -168,9 +171,9 @@
   margin: 0 auto 60px;
   min-height: 108px;
   padding: 28px 32px;
-  background: var(--navy);
+  background: var(--panel-bg);
   border-radius: 12px;
-  color: white;
+  color: var(--panel-text);
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr 145px;
   gap: 20px;
@@ -191,8 +194,8 @@
   min-height: 48px;
   border: 0;
   border-radius: 4px;
-  background: white;
-  color: #333;
+  background: var(--field-bg);
+  color: var(--field-text);
   padding: 0 14px;
   font-size: 16px;
 }
@@ -203,7 +206,7 @@
   border: 0;
   border-radius: 5px;
   background: var(--yellow);
-  color: var(--navy);
+  color: var(--on-yellow);
   font-weight: 900;
   padding: 12px 24px;
   text-decoration: none;
@@ -219,7 +222,7 @@
   min-height: 48px;
   padding: 12px 25px;
   background: var(--coral);
-  color: white;
+  color: var(--on-coral);
   border: 0;
   border-radius: 5px;
   font-weight: 800;
@@ -245,7 +248,7 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  background: var(--white);
+  background: var(--card-bg);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow);
 }
@@ -278,7 +281,7 @@
   min-width: 0;
   flex: 1 1 auto;
   padding: 0;
-  color: var(--coral);
+  color: var(--accent-text);
   font-size: var(--font-size-card-price);
   font-weight: 900;
   overflow-wrap: anywhere;
@@ -299,8 +302,8 @@
   height: 45px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--coral);
+  background: var(--heart-bg);
+  color: var(--heart-text);
   font-size: 28px;
 }
 
@@ -333,7 +336,7 @@
 }
 
 .viaje-route b {
-  color: var(--coral);
+  color: var(--accent-text);
 }
 
 .viaje-date,
@@ -402,7 +405,7 @@
   overflow-y: auto;
   padding: 54px 30px 30px;
   border-radius: var(--radius-card);
-  background: var(--white);
+  background: var(--card-bg);
   box-shadow: var(--shadow);
   animation: modal-enter 180ms ease-out;
 }
@@ -418,7 +421,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--cream);
-  color: var(--navy);
+  color: var(--brand-text);
   font-size: 30px;
   line-height: 1;
 }
@@ -426,7 +429,7 @@
 .modal-close:hover,
 .modal-close:focus-visible {
   background: var(--coral);
-  color: var(--ink);
+  color: var(--on-coral);
 }
 
 @keyframes modal-enter {
@@ -445,4 +448,70 @@
   .modal-dialog {
     animation: none;
   }
+}
+
+.user-menu {
+  position: relative;
+  min-width: 0;
+}
+.user-pill {
+  max-width: 230px;
+  min-height: var(--tap-target-min);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-name {
+  display: block;
+  min-width: 0;
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 160px;
+  padding: 5px;
+  background: var(--card-bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-button);
+  box-shadow: var(--shadow);
+}
+.user-options a,
+.user-options button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  min-height: var(--tap-target-min);
+  text-align: left;
+  color: var(--navy);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+  font: inherit;
+}
+.user-options a:hover,
+.user-options button:hover {
+  background: var(--cream);
+}
+
+/* The search form lives in a separate stylesheet; keep its panel legible. */
+html[data-theme='dark'] .buscador-filtros-row {
+  background: var(--panel-bg);
+  color: var(--panel-text);
+}
+
+html[data-theme='dark'] .buscador-extra [role='status'] {
+  color: var(--accent-text);
+}
+
+html[data-theme='dark'] .buscador-filtros input,
+html[data-theme='dark'] .buscador-filtros select {
+  background: var(--field-bg);
+  color: var(--field-text);
 }

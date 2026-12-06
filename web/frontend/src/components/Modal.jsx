@@ -10,8 +10,13 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
 
-export default function Modal({ children, isOpen, onClose, titleId }) {
+export default function Modal({ children, isOpen, onClose, titleId, initialFocus }) {
   const dialogRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!isOpen) {
@@ -23,12 +28,12 @@ export default function Modal({ children, isOpen, onClose, titleId }) {
     const dialog = dialogRef.current
 
     document.body.style.overflow = 'hidden'
-    dialog?.focus()
+    ;(dialog?.querySelector(initialFocus || '[data-initial-focus]') || dialog)?.focus()
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        onCloseRef.current()
         return
       }
 
@@ -67,7 +72,7 @@ export default function Modal({ children, isOpen, onClose, titleId }) {
       document.body.style.overflow = previousOverflow
       previousFocus?.focus()
     }
-  }, [isOpen, onClose])
+  }, [isOpen, initialFocus])
 
   if (!isOpen) {
     return null

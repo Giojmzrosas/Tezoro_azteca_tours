@@ -98,8 +98,14 @@ export default function SearchSectionResults({
               <DestinationCard
                 item={item}
                 key={`${activeSection}-${item.id}`}
-                to={activeSection === 'alojamiento' ? '/viajes' : undefined}
-                actionLabel={activeSection === 'alojamiento' ? 'Ver viajes' : undefined}
+                to={
+                  activeSection === 'alojamiento'
+                    ? `/alojamiento/${item.id}`
+                    : activeSection === 'paquetes' && item.viajeId != null
+                      ? `/destino/${item.viajeId}?paquete=${item.id}`
+                      : undefined
+                }
+                actionLabel={activeSection === 'alojamiento' ? 'Ver detalle' : undefined}
               />
             ))}
           </div>

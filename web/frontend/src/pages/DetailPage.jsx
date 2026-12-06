@@ -1,32 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import Layout from '../components/Layout'
+import TripDetail from '../components/TripDetail'
 import { ApiError, isAbortError } from '../services/api'
-import { addToCart } from '../services/carrito'
-import { getSession } from '../services/session'
-import { getDestinationDetail } from '../services/viajes'
-
-const MAX_ADULTS = 10
+import { getPackages } from '../services/paquetes'
+import { getDestinationDetail, getViajes } from '../services/viajes'
 
 export default function DetailPage() {
   const { id } = useParams()
   const location = useLocation()
-  const navigate = useNavigate()
   const [item, setItem] = useState(null)
-  const [adults, setAdults] = useState(1)
+  const [packageItem, setPackageItem] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notFound, setNotFound] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-
-  const knownSeats = useMemo(() => {
-    const value = item?.asientos_disponibles ?? location.state?.asientosDisponibles
-    const seats = Number(value)
-    return Number.isFinite(seats) ? Math.max(0, seats) : null
-  }, [item, location.state])
-  const maxAdults = knownSeats == null ? MAX_ADULTS : Math.min(MAX_ADULTS, knownSeats)
-  const soldOut = knownSeats === 0
+  const [retry, setRetry] = useState(0)
 
   const load = useCallback(
     async (signal) => {
@@ -39,21 +27,18 @@ export default function DetailPage() {
       setLoading(true)
       setError('')
       setNotFound(false)
+      setItem(null)
       try {
-        setItem(await getDestinationDetail(numericId, { signal }))
+        const result = await getDestinationDetail(numericId, { signal })
+        const list = await getViajes({}, { signal }).catch(() => [])
+        const listing = list.find((entry) => entry.id === numericId)
+        if (!signal.aborted) setItem({ ...listing, ...result })
       } catch (loadError) {
-        if (isAbortError(loadError)) {
-          return
-        }
-        if (loadError instanceof ApiError && loadError.status === 404) {
-          setNotFound(true)
-          return
-        }
-        setError(loadError.message)
+        if (isAbortError(loadError) || signal.aborted) return
+        if (loadError instanceof ApiError && loadError.status === 404) setNotFound(true)
+        else setError(loadError.message)
       } finally {
-        if (!signal?.aborted) {
-          setLoading(false)
-        }
+        if (!signal.aborted) setLoading(false)
       }
     },
     [id],
@@ -63,136 +48,51 @@ export default function DetailPage() {
     const controller = new AbortController()
     load(controller.signal)
     return () => controller.abort()
-  }, [load])
+  }, [load, retry])
 
+  const packageId = new URLSearchParams(location.search).get('paquete')
   useEffect(() => {
-    if (maxAdults > 0 && adults > maxAdults) {
-      setAdults(maxAdults)
-    }
-  }, [adults, maxAdults])
-
-  const addItem = async () => {
-    if (!getSession().token) {
-      navigate('/login', { state: { from: `/destino/${id}` } })
-      return
-    }
-    if (busy || soldOut || !item) {
-      return
-    }
-    setBusy(true)
-    setMessage('')
-    const quantity = Math.min(maxAdults, Math.max(1, Math.trunc(Number(adults) || 1)))
-    try {
-      await addToCart({
-        viajeId: item.viajeId,
-        adultos: quantity,
+    const controller = new AbortController()
+    setPackageItem(null)
+    getPackages({}, { signal: controller.signal })
+      .then((packages) => {
+        if (controller.signal.aborted) return
+        const linked = packages.filter((candidate) => String(candidate.viajeId) === id)
+        const selected = linked.find((candidate) => String(candidate.id) === packageId)
+        setPackageItem(selected || linked[0] || null)
       })
-      dispatchEvent(new Event('tat-cart'))
-      setMessage('Viaje agregado al carrito.')
-    } catch (addError) {
-      setMessage(addError.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (notFound) {
-    return (
-      <Layout>
-        <section className="not-found-page">
-          <h1>No encontrado</h1>
-          <p>No encontramos el viaje solicitado.</p>
-          <Link className="outline-button" to="/">
-            Volver al inicio
-          </Link>
-        </section>
-      </Layout>
-    )
-  }
+      .catch(() => {})
+    return () => controller.abort()
+  }, [id, packageId])
 
   return (
     <Layout>
       <section className="detail-page">
         {loading && <p className="center">Cargando detalle...</p>}
         {error && (
-          <div className="api-error">
+          <div className="api-error" role="alert">
             <p>{error}</p>
-            <button onClick={() => load()}>Reintentar</button>
+            <button type="button" onClick={() => setRetry((value) => value + 1)}>
+              Reintentar
+            </button>
           </div>
         )}
-        {!loading && !error && !item && (
-          <p className="center empty-state">No encontramos este viaje.</p>
+        {(notFound || (!loading && !error && !item)) && (
+          <div className="empty-state">
+            <h1>No encontrado</h1>
+            <p>No encontramos el viaje solicitado.</p>
+            <Link className="outline-button" to="/viajes">
+              Volver al buscador
+            </Link>
+          </div>
         )}
-        {item && (
-          <>
-            <h1>Detalle de Destino: {item.titulo || item.nombre}</h1>
-            <div className="detail-grid">
-              <img
-                className="detail-image"
-                src={item.imagen}
-                alt={item.nombre || item.destino || 'Viaje'}
-              />
-              <article className="detail-box">
-                <h2>{item.nombre || item.destino || `Viaje #${item.id}`}</h2>
-                <p>
-                  🏨 <b>Hospedaje</b>
-                  <br />
-                  {item.hospedaje || 'Por confirmar'}
-                </p>
-                <p>
-                  📅 <b>Fechas</b>
-                  <br />
-                  {item.fechas || 'Por confirmar'}
-                </p>
-                <p>
-                  🚌 <b>Transporte</b>
-                  <br />
-                  {item.transporte || 'Por confirmar'}
-                </p>
-                <p>
-                  🎒 <b>Tiempos</b>
-                  <br />
-                  {item.tiempos || 'Por confirmar'}
-                </p>
-                <p className="special-price">
-                  💵 <b>Precio especial</b>
-                  <br />
-                  <strong>${Number(item.precio || 0).toLocaleString('es-MX')} MXN</strong>
-                  {item.precioAnterior > Number(item.precio || 0) && (
-                    <del>${item.precioAnterior.toLocaleString('es-MX')} MXN</del>
-                  )}
-                </p>
-                {!soldOut && (
-                  <label className="adult-selector">
-                    Adultos
-                    <input
-                      type="number"
-                      min="1"
-                      max={maxAdults}
-                      value={adults}
-                      onChange={(event) => {
-                        const value = Math.trunc(Number(event.target.value) || 1)
-                        setAdults(Math.min(maxAdults, Math.max(1, value)))
-                      }}
-                    />
-                  </label>
-                )}
-                <div className="detail-actions">
-                  <button
-                    className="outline-button"
-                    onClick={addItem}
-                    disabled={busy || soldOut}
-                  >
-                    🛒 {soldOut ? 'Agotado' : busy ? 'Agregando...' : 'Agregar a Carrito'}
-                  </button>
-                  <button className="coral-button" onClick={() => navigate('/carrito')}>
-                    Ver carrito
-                  </button>
-                </div>
-                {message && <small role="status">{message}</small>}
-              </article>
-            </div>
-          </>
+        {!loading && !error && item && (
+          <TripDetail
+            key={id}
+            item={item}
+            packageItem={packageItem}
+            seats={item.asientos_disponibles ?? location.state?.asientosDisponibles}
+          />
         )}
       </section>
     </Layout>

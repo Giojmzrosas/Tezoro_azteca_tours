@@ -3,83 +3,92 @@ import test from 'node:test'
 import {
   buildApiFilters,
   buildSearchParams,
+  clampPeople,
+  getMonthOptions,
   getSectionFromLocation,
   normalizeSearchFilters,
 } from './searchState.js'
 
-test('uses alojamiento as the default section', () => {
+test('defaults to alojamiento and lets the section query override the route', () => {
   assert.equal(getSectionFromLocation('/', new URLSearchParams()), 'alojamiento')
-})
-
-test('the section query parameter takes precedence over the route', () => {
-  const params = new URLSearchParams('seccion=ofertas')
-
-  assert.equal(getSectionFromLocation('/paquetes', params), 'ofertas')
-})
-
-test('normalizes all shared filters from the URL', () => {
-  const params = new URLSearchParams('destino=%20Cancun%20&fecha=2027-01-01&personas=3')
-
-  assert.deepEqual(normalizeSearchFilters(params), {
-    destino: 'Cancun',
-    fecha: '2027-01-01',
-    personas: '3',
-  })
-})
-
-test('keeps the active section and every shared filter in the URL', () => {
-  const params = buildSearchParams('paquetes', {
-    destino: 'Cancun',
-    fecha: '2027-01-01',
-    personas: '2',
-  })
-
   assert.equal(
-    params.toString(),
-    'seccion=paquetes&destino=Cancun&fecha=2027-01-01&personas=2',
+    getSectionFromLocation('/paquetes', new URLSearchParams('seccion=ofertas')),
+    'ofertas',
   )
 })
-
-test('builds only lodging API filters', () => {
+test('normalizes valid categorical filters and ignores old text/date fields', () => {
   assert.deepEqual(
-    buildApiFilters('alojamiento', {
-      destino: 'Cancun',
-      fecha: '2027-01-01',
-      personas: '2',
-    }),
-    {
-      destino: 'Cancun',
-      mes: 'Enero',
-      personas: '2',
-    },
+    normalizeSearchFilters(
+      new URLSearchParams('tipo=playa&mes=12&personas=5&destino=Cancun&fecha=2027-01-01'),
+    ),
+    { tipo: 'playa', mes: '12', personas: '5' },
+  )
+  assert.deepEqual(
+    normalizeSearchFilters(new URLSearchParams('tipo=otro&mes=13&personas=2.5')),
+    { tipo: '', mes: '', personas: '1' },
+  )
+  assert.equal(normalizeSearchFilters(new URLSearchParams('personas=51')).personas, '1')
+  assert.equal(normalizeSearchFilters(new URLSearchParams()).personas, '1')
+  assert.equal(normalizeSearchFilters(new URLSearchParams('personas=0')).personas, '1')
+})
+test('persists section and only shared filters', () => {
+  const result = buildSearchParams('paquetes', {
+    tipo: 'ciudad',
+    mes: '3',
+    personas: '4',
+    destino: 'Cancun',
+  })
+  assert.equal(result.toString(), 'seccion=paquetes&tipo=ciudad&mes=3&personas=4')
+  assert.equal(
+    buildSearchParams('paquetes', { personas: '1' }).toString(),
+    'seccion=paquetes',
   )
 })
-
-test('builds only offers API filters', () => {
-  assert.deepEqual(
-    buildApiFilters('ofertas', {
-      destino: 'Cancun',
-      fecha: '2027-01-01',
-      personas: '2',
-    }),
-    {
-      destino: 'Cancun',
-      fecha: '2027-01-01',
-    },
-  )
+test('lodging drops month but other sections keep all filters', () => {
+  const filters = { tipo: 'pueblo_magico', mes: '9', personas: '6' }
+  assert.deepEqual(buildApiFilters('alojamiento', filters), {
+    tipo: 'pueblo_magico',
+    personas: '6',
+  })
+  assert.deepEqual(buildApiFilters('ofertas', filters), filters)
+  assert.deepEqual(buildApiFilters('paquetes', filters), filters)
+})
+test('clamps manual people input to the nearest valid integer', () => {
+  assert.equal(clampPeople(''), 1)
+  assert.equal(clampPeople('0'), 1)
+  assert.equal(clampPeople('2.6'), 3)
+  assert.equal(clampPeople('51'), 50)
+  assert.equal(clampPeople('nada'), 1)
 })
 
-test('builds only package API filters', () => {
+test('manual input does not interpret exponent or hexadecimal syntax as people', () => {
+  assert.equal(clampPeople('1e2'), 1)
+  assert.equal(clampPeople('0x10'), 1)
+  assert.equal(clampPeople('Infinity'), 1)
+})
+
+test('malformed URL people values reset to one and never enter the query', () => {
+  for (const value of ['-2', '0', '51', '2.5', '1e2', '01', '+2', '']) {
+    assert.equal(
+      normalizeSearchFilters(new URLSearchParams({ personas: value })).personas,
+      '1',
+    )
+    assert.equal(
+      buildSearchParams('ofertas', { personas: value }).toString(),
+      'seccion=ofertas',
+    )
+  }
+  assert.equal(buildSearchParams('ofertas', { personas: '50' }).get('personas'), '50')
+})
+
+test('month options span all twelve numeric months', () => {
+  const options = getMonthOptions()
+  assert.equal(options.length, 12)
   assert.deepEqual(
-    buildApiFilters('paquetes', {
-      destino: 'Cancun',
-      fecha: '2027-01-01',
-      personas: '2',
-    }),
-    {
-      destino: 'Cancun',
-      fecha: '2027-01-01',
-      personas: '2',
-    },
+    [options[0], options[11]],
+    [
+      { value: '1', label: 'Enero' },
+      { value: '12', label: 'Diciembre' },
+    ],
   )
 })

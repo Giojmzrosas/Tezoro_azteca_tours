@@ -3,8 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B3954" />
+    <meta name="theme-color" content="#0b3954" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Tesoro Azteca Tours: descubre México y reserva tu próxima aventura." />
+    <script>
+      let tema
+      try {
+        tema = localStorage.getItem('tat-tema')
+      } catch {
+        // Use the system preference when storage is blocked.
+      }
+      const oscuro =
+        tema === 'oscuro' ||
+        (tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+      if (oscuro) document.documentElement.dataset.theme = 'dark'
+      document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light'
+      document.querySelector('meta[name="theme-color"]').content = oscuro
+        ? '#101e29'
+        : '#0b3954'
+    </script>
     <title>Tesoro Azteca Tours</title>
   </head>
   <body>

@@ -317,7 +317,8 @@
   }
 
   .about-page {
-    padding: 75px 20px 45px;
+    width: calc(100% - 28px);
+    margin-top: 35px;
   }
 
   .about-page > h1 {
@@ -330,5 +331,19 @@
 
   .mission-grid article {
     padding: 28px 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .user-menu,
+  .user-menu .user-pill {
+    width: 100%;
+    max-width: none;
+  }
+  .user-options {
+    position: static;
+    width: 100%;
+    box-shadow: none;
+    margin-top: 5px;
   }
 }

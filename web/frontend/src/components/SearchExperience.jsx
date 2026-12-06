@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import SearchPanel from './SearchPanel'
+import BuscadorFiltros from './BuscadorFiltros'
 import SearchSectionResults from './SearchSectionResults'
 import SeccionesBotones from './SeccionesBotones'
 import {
@@ -25,24 +25,11 @@ export default function SearchExperience() {
     }
   }, [location.pathname, queryParams])
   const hasCanonicalSection = queryParams.get('seccion') === urlState.section
-  const urlKey = `${urlState.section}:${JSON.stringify(urlState.filters)}`
-  const [draftState, setDraftState] = useState({
-    key: urlKey,
-    filters: urlState.filters,
-  })
   const [loading, setLoading] = useState(true)
-  const draftFilters = draftState.key === urlKey ? draftState.filters : urlState.filters
   const apiFilters = useMemo(
     () => buildApiFilters(urlState.section, urlState.filters),
     [urlState],
   )
-
-  const setDraftFilters = (filters) => {
-    setDraftState({
-      key: urlKey,
-      filters,
-    })
-  }
 
   useEffect(() => {
     if (!hasCanonicalSection) {
@@ -64,11 +51,11 @@ export default function SearchExperience() {
   }
 
   const changeSection = (section) => {
-    navigateToSection(section, draftFilters)
+    navigateToSection(section, urlState.filters)
   }
 
-  const submit = () => {
-    navigateToSection(urlState.section, draftFilters)
+  const submit = (filters) => {
+    navigateToSection(urlState.section, filters)
   }
 
   const handleLoadingChange = useCallback((nextLoading) => {
@@ -82,11 +69,11 @@ export default function SearchExperience() {
           activeSection={urlState.section}
           onSectionChange={changeSection}
         />
-        <SearchPanel
-          filters={draftFilters}
+        <BuscadorFiltros
+          key={`${urlState.section}:${JSON.stringify(urlState.filters)}`}
+          initialValues={urlState.filters}
           loading={loading}
-          onChange={setDraftFilters}
-          onSubmit={submit}
+          onBuscar={submit}
         />
       </div>
       {hasCanonicalSection && (

@@ -61,7 +61,7 @@ export async function request(ruta, opciones = {}) {
       window.location.assign('/login')
     }
     throw new ApiError(
-      data?.message || 'Ocurrió un error al procesar la solicitud',
+      data?.message || data?.detail || 'Ocurrió un error al procesar la solicitud',
       response.status,
       data,
     )

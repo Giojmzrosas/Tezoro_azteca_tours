@@ -1,0 +1,92 @@
+.buscador-filtros {
+  width: min(1050px, calc(100% - 36px));
+  margin: 0 auto 60px;
+  color: var(--ink);
+}
+.buscador-filtros-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 145px;
+  gap: 20px;
+  align-items: end;
+  padding: 28px 32px;
+  background: var(--navy);
+  border-radius: var(--radius);
+  color: var(--white);
+  box-shadow: var(--shadow);
+}
+.buscador-filtros label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.buscador-filtros select {
+  width: 100%;
+  min-height: var(--tap-target-min);
+  border: 0;
+  border-radius: var(--radius-button);
+  padding: 0 14px;
+  background: var(--field-bg);
+  color: var(--field-text);
+  font-size: 16px;
+}
+.buscador-filtros .personas-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.personas-control {
+  display: flex;
+  min-height: var(--tap-target-min);
+  background: var(--field-bg);
+  color: var(--field-text);
+  border-radius: var(--radius-button);
+  overflow: hidden;
+}
+.personas-control button {
+  width: var(--tap-target-min);
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--field-text);
+  font-size: 22px;
+}
+.personas-control button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.personas-control input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--field-text);
+  text-align: center;
+  font-size: 16px;
+  appearance: textfield;
+}
+.personas-control input::-webkit-inner-spin-button,
+.personas-control input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.personas-control:focus-within {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .buscador-filtros-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .buscador-filtros-row {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 20px 16px;
+  }
+}

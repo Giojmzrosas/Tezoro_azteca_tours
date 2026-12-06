@@ -11,7 +11,8 @@ export function getSession() {
 
 export function saveSession(token, nombre) {
   localStorage.setItem(TOKEN_KEY, token)
-  localStorage.setItem(NAME_KEY, nombre || 'Viajero')
+  if (nombre?.trim()) localStorage.setItem(NAME_KEY, nombre.trim())
+  else localStorage.removeItem(NAME_KEY)
   window.dispatchEvent(new Event('tat-session'))
 }
 

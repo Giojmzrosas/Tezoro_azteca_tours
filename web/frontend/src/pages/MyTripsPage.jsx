@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Layout from '../components/Layout'
+import TripSuggestions from '../components/TripSuggestions'
+import useFavorites from '../hooks/useFavorites'
 import { isAbortError } from '../services/api'
 import { getReservas } from '../services/reservas'
 
@@ -21,6 +23,7 @@ export default function MyTripsPage() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const favorites = useFavorites()
 
   const load = useCallback(async (signal) => {
     setLoading(true)
@@ -56,7 +59,10 @@ export default function MyTripsPage() {
           </div>
         )}
         {!loading && !error && items.length === 0 && (
-          <p className="center empty-state">Aún no tienes reservas.</p>
+          <>
+            <p className="center empty-state">Aún no tienes reservas.</p>
+            <TripSuggestions favorites={favorites} />
+          </>
         )}
         {items.map((reservation) => (
           <article className="booking" key={reservation.id}>

@@ -8,6 +8,7 @@
 }
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -25,6 +26,7 @@ button,
 input,
 select {
   font: inherit;
+  color: inherit;
 }
 
 button,
@@ -37,7 +39,7 @@ button {
 }
 
 :where(a, button, input, select):focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
 
@@ -78,11 +80,25 @@ p {
 }
 
 .form-error {
-  color: #9e2415;
-  background: #fff0eb;
+  color: var(--error-text);
+  background: var(--error-bg);
   border-left: 4px solid var(--coral);
   padding: 10px 12px;
   border-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .sr-submit {

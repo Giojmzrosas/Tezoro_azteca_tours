@@ -1,4 +1,5 @@
 import DestinationCard from '../components/DestinationCard'
+import TripSuggestions from '../components/TripSuggestions'
 import Layout from '../components/Layout'
 import useFavorites from '../hooks/useFavorites'
 
@@ -25,6 +26,9 @@ export default function FavoritesPage() {
             </div>
             <span>★★★</span>
           </div>
+        )}
+        {!favorites.loading && !favorites.error && favorites.items.length === 0 && (
+          <TripSuggestions favorites={favorites} />
         )}
         <div className="three-grid">
           {favorites.items.map((item) => (
