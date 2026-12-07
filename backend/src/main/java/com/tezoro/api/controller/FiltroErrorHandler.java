@@ -14,7 +14,8 @@ public class FiltroErrorHandler {
         if (exception.getStatusCode().value() == 400
                 && ("Tipo invalido".equals(exception.getReason())
                 || "Mes invalido".equals(exception.getReason())
-                || "Personas invalido".equals(exception.getReason()))) {
+                || "Personas invalido".equals(exception.getReason())
+                || "Presupuesto invalido".equals(exception.getReason()))) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getReason());
         }
         throw exception;

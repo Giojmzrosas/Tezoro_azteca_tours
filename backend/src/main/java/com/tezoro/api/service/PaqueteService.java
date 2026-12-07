@@ -6,6 +6,7 @@ import com.tezoro.api.entity.Viaje;
 import com.tezoro.api.repository.PaqueteRepository;
 import com.tezoro.api.repository.ViajeRepository;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -39,16 +40,19 @@ public class PaqueteService {
 
     public List<PaqueteRes> listar(
             String destino, LocalDate fecha, String personasValor, String tipoValor,
-            String mesValor) {
+            String mesValor, String presupuestoValor) {
         String tipo = FiltrosBusqueda.tipo(tipoValor);
         Integer mes = FiltrosBusqueda.mes(mesValor);
         Integer personas = FiltrosBusqueda.personas(personasValor);
+        BigDecimal presupuesto = FiltrosBusqueda.presupuesto(presupuestoValor);
         String destinoLimpio = limpiar(destino);
         List<Paquete> encontrados = buscar(destinoLimpio, fecha);
         if (tipo != null || mes != null || personas != null) {
             encontrados = filtrarPorViaje(encontrados, tipo, mes, personas);
         }
         return encontrados.stream()
+                .filter(paquete -> presupuesto == null || paquete.precio != null
+                        && paquete.precio.compareTo(presupuesto) <= 0)
                 .map(this::convertir)
                 .toList();
     }

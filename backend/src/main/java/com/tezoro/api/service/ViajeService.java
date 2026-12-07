@@ -5,6 +5,7 @@ import com.tezoro.api.dto.ViajeListaRes;
 import com.tezoro.api.entity.Viaje;
 import com.tezoro.api.repository.ViajeRepository;
 
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -34,13 +35,17 @@ public class ViajeService {
     public List<ViajeListaRes> listarDisponibles(
             String tipoValor,
             String mesValor,
-            String personasValor) {
+            String personasValor,
+            String presupuestoValor) {
         String tipo = FiltrosBusqueda.tipo(tipoValor);
         Integer mes = FiltrosBusqueda.mes(mesValor);
         Integer personas = FiltrosBusqueda.personas(personasValor);
+        BigDecimal presupuesto = FiltrosBusqueda.presupuesto(presupuestoValor);
         return viajes.findByAsientosDisponiblesGreaterThanOrderByFechaSalida(0)
                 .stream()
                 .filter(viaje -> FiltrosBusqueda.coincide(viaje, tipo, mes, personas))
+                .filter(viaje -> presupuesto == null || viaje.precio != null
+                        && viaje.precio.compareTo(presupuesto) <= 0)
                 .map(viaje -> new ViajeListaRes(
                         viaje.id,
                         viaje.origen,

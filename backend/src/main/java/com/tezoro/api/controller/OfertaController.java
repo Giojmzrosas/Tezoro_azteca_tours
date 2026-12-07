@@ -27,7 +27,8 @@ public class OfertaController {
             @RequestParam(required = false) LocalDate fecha,
             @RequestParam(required = false) String personas,
             @RequestParam(required = false) String tipo,
-            @RequestParam(required = false) String mes) {
-        return ofertaService.listar(destino, fecha, personas, tipo, mes);
+            @RequestParam(required = false) String mes,
+            @RequestParam(required = false) String presupuesto) {
+        return ofertaService.listar(destino, fecha, personas, tipo, mes, presupuesto);
     }
 }

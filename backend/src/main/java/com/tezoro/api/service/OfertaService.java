@@ -30,10 +30,11 @@ public class OfertaService {
 
     public List<OfertaRes> listar(
             String destino, LocalDate fecha, String personasValor, String tipoValor,
-            String mesValor) {
+            String mesValor, String presupuestoValor) {
         String tipo = FiltrosBusqueda.tipo(tipoValor);
         Integer mes = FiltrosBusqueda.mes(mesValor);
         Integer personas = FiltrosBusqueda.personas(personasValor);
+        BigDecimal presupuesto = FiltrosBusqueda.presupuesto(presupuestoValor);
         String destinoLimpio = limpiar(destino);
         LocalDate vigenciaMinima = obtenerVigenciaMinima(fecha);
         List<Oferta> encontradas;
@@ -50,6 +51,8 @@ public class OfertaService {
             encontradas = filtrarPorViaje(encontradas, tipo, mes, personas);
         }
         return encontradas.stream()
+                .filter(oferta -> presupuesto == null || oferta.precioOferta != null
+                        && oferta.precioOferta.compareTo(presupuesto) <= 0)
                 .map(this::convertir)
                 .toList();
     }

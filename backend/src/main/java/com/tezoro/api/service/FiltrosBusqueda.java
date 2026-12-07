@@ -2,6 +2,8 @@ package com.tezoro.api.service;
 
 import com.tezoro.api.entity.Viaje;
 
+import java.math.BigDecimal;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,6 +29,20 @@ public final class FiltrosBusqueda {
 
     public static Integer personas(String valor) {
         return entero(valor, 1, Integer.MAX_VALUE, "Personas invalido");
+    }
+
+    public static BigDecimal presupuesto(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        if (!valor.matches("[0-9]+")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Presupuesto invalido");
+        }
+        BigDecimal presupuesto = new BigDecimal(valor);
+        if (presupuesto.compareTo(BigDecimal.ONE) < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Presupuesto invalido");
+        }
+        return presupuesto;
     }
 
     private static Integer entero(String valor, int minimo, int maximo, String error) {

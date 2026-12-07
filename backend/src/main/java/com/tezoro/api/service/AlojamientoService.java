@@ -4,6 +4,7 @@ import com.tezoro.api.dto.AlojamientoRes;
 import com.tezoro.api.entity.Alojamiento;
 import com.tezoro.api.repository.AlojamientoRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -21,14 +22,18 @@ public class AlojamientoService {
             String destino,
             String mes,
             String personasValor,
-            String tipoValor) {
+            String tipoValor,
+            String presupuestoValor) {
         String tipo = FiltrosBusqueda.tipo(tipoValor);
         FiltrosBusqueda.mes(mes);
         Integer personas = FiltrosBusqueda.personas(personasValor);
+        BigDecimal presupuesto = FiltrosBusqueda.presupuesto(presupuestoValor);
         String destinoLimpio = limpiar(destino);
         return buscar(destinoLimpio, personas)
                 .stream()
                 .filter(alojamiento -> tipo == null || tipo.equals(alojamiento.tipo))
+                .filter(alojamiento -> presupuesto == null || alojamiento.precioNoche != null
+                        && alojamiento.precioNoche.compareTo(presupuesto) <= 0)
                 .map(alojamiento -> new AlojamientoRes(
                         alojamiento.id,
                         alojamiento.nombre,

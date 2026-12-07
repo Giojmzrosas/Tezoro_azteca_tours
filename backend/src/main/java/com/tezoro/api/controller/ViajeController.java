@@ -26,8 +26,9 @@ public class ViajeController {
     public List<ViajeListaRes> viajes(
             @RequestParam(required = false) String tipo,
             @RequestParam(required = false) String mes,
-            @RequestParam(required = false) String personas) {
-        return viajeService.listarDisponibles(tipo, mes, personas);
+            @RequestParam(required = false) String personas,
+            @RequestParam(required = false) String presupuesto) {
+        return viajeService.listarDisponibles(tipo, mes, personas, presupuesto);
     }
 
     @GetMapping("/viajes/{id}")
