@@ -49,6 +49,19 @@ export default function PaymentSuccessPage() {
     return () => controller.abort()
   }, [load])
 
+  const paymentDate = payment?.fecha ? new Date(payment.fecha) : null
+  const formattedDate =
+    paymentDate && !Number.isNaN(paymentDate.getTime())
+      ? new Intl.DateTimeFormat('es-MX', {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        }).format(paymentDate)
+      : 'Por confirmar'
+  const formattedTotal =
+    payment?.total != null && Number.isFinite(Number(payment.total))
+      ? `$${Number(payment.total).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
+      : 'Por confirmar'
+
   if (notFound) {
     return (
       <Layout>
@@ -66,23 +79,70 @@ export default function PaymentSuccessPage() {
   return (
     <Layout>
       <section className="success-page">
-        <h1>Confirmación de pago</h1>
+        <h1>Pago completado</h1>
         {payment && !error && <ProgresoPago current={4} />}
-        {loading && <p>Cargando confirmación...</p>}
+        {loading && <p role="status">Cargando confirmación...</p>}
         {error && (
-          <div className="api-error">
+          <div className="api-error" role="alert">
             <p>{error}</p>
-            <button onClick={() => load()}>Reintentar</button>
+            <button type="button" onClick={() => load()}>
+              Reintentar
+            </button>
           </div>
         )}
-        {payment && (
+        {payment && !loading && !error && (
           <div className="success-message">
-            <div>
-              <p>¡Pago {String(payment.estado || '').toLowerCase()}!</p>
-              <p>Referencia: {payment.referencia || 'Por confirmar'}</p>
-              <p>Total: ${Number(payment.total || 0).toLocaleString('es-MX')} MXN</p>
-              <Link className="yellow-button" to="/mis-viajes">
-                Ver mis reservas
+            <svg
+              className="success-icon"
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="3" />
+              <path
+                d="m19 32 9 9 18-19"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <h2>¡Pago realizado con éxito!</h2>
+            <p className="success-intro">
+              Tu pago se registró correctamente. Consulta los detalles de tu confirmación:
+            </p>
+            <dl className="success-details">
+              <div>
+                <dt>Referencia</dt>
+                <dd>
+                  <strong>{payment.referencia || 'Por confirmar'}</strong>
+                </dd>
+              </div>
+              <div>
+                <dt>Estado</dt>
+                <dd>
+                  {payment.estado
+                    ? String(payment.estado).toLocaleLowerCase('es-MX')
+                    : 'Por confirmar'}
+                </dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>
+                  <strong>{formattedTotal}</strong>
+                </dd>
+              </div>
+              <div>
+                <dt>Fecha</dt>
+                <dd>{formattedDate}</dd>
+              </div>
+            </dl>
+            <div className="success-actions">
+              <Link className="success-primary" to="/mis-viajes">
+                Ver mis viajes
+              </Link>
+              <Link className="success-secondary" to="/">
+                Volver al inicio
               </Link>
             </div>
           </div>

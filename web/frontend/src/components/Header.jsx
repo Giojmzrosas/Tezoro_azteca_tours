@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import logo from '../assets/logo.png'
+import Logo from './Logo'
 import { getCart } from '../services/carrito'
 import { getProfile } from '../services/perfil'
 import { clearSession, getSession, saveSession } from '../services/session'
@@ -114,8 +114,8 @@ export default function Header() {
 
   return (
     <header className="site-header">
-      <NavLink to="/" className="brand" aria-label="Tesoro Azteca Tour">
-        <img src={logo} alt="TESORO AZTECA TOUR" />
+      <NavLink to="/" className="brand" aria-label="Tesoro Azteca Tours">
+        <Logo />
       </NavLink>
       <button
         type="button"

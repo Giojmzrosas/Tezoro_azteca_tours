@@ -1,4 +1,5 @@
 @import './variables.css';
+@import './fuentes.css';
 @import './components.css';
 @import './pages.css';
 @import './responsive.css';
@@ -18,14 +19,19 @@ body {
   min-height: 100vh;
   color: var(--ink);
   background: var(--cream);
-  font-family: var(--font-body);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  font-synthesis: none;
+  line-height: 1.5;
   overflow-x: hidden;
 }
 
 button,
 input,
-select {
-  font: inherit;
+select,
+textarea {
+  font-family: inherit;
+  font-size: var(--texto-secundario);
   color: inherit;
 }
 
@@ -59,8 +65,11 @@ main {
 h1,
 h2,
 h3,
-h4 {
-  font-family: var(--font-display);
+h4,
+h5,
+h6 {
+  font-family: var(--fuente-titulos);
+  font-weight: 800;
   letter-spacing: 0.02em;
 }
 

@@ -11,7 +11,7 @@
 
 .brand {
   width: 210px;
-  height: 76px;
+  height: var(--logo-height);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -19,9 +19,17 @@
   border-radius: var(--radius-button);
 }
 
-.brand img {
+.site-logo {
+  display: block;
   width: 100%;
-  max-height: 100%;
+  height: 100%;
+}
+
+.site-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: var(--logo-height);
   object-fit: contain;
 }
 
@@ -79,7 +87,8 @@
   padding: 35px 20px 22px;
   display: grid;
   gap: 13px;
-  font-size: 13px;
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
 }
 
 .site-footer a,
@@ -112,7 +121,8 @@
 }
 
 .socials span {
-  font-size: 13px;
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
   margin-left: 0;
 }
 
@@ -261,7 +271,7 @@
 
 .card-name {
   padding: var(--spacing-md) var(--spacing-lg) var(--spacing-2xs);
-  font-family: var(--font-display);
+  font-family: var(--fuente-titulos);
   font-size: var(--font-size-card-name);
   font-weight: 800;
 }
@@ -282,16 +292,18 @@
   flex: 1 1 auto;
   padding: 0;
   color: var(--accent-text);
+  font-family: var(--fuente-titulos);
   font-size: var(--font-size-card-price);
-  font-weight: 900;
+  font-weight: 800;
   overflow-wrap: anywhere;
 }
 
 .card-price small {
   display: block;
   color: var(--ink);
-  font-size: var(--font-size-card-caption);
+  font-size: var(--texto-pequeno);
   font-weight: 400;
+  line-height: 1.5;
 }
 
 .heart {
@@ -328,7 +340,7 @@
   grid-template-columns: 1fr auto 1fr;
   gap: 9px;
   align-items: center;
-  font: 800 19px var(--font-display);
+  font: 800 19px var(--fuente-titulos);
 }
 
 .viaje-route span:last-child {
@@ -343,7 +355,8 @@
 .viaje-seats {
   margin: 10px 0 0;
   color: var(--muted);
-  line-height: 1.45;
+  font-size: var(--texto-secundario);
+  line-height: 1.5;
 }
 
 .viaje-seats {
@@ -383,7 +396,8 @@
   margin-left: auto;
   color: var(--muted);
   text-align: right;
-  font-size: var(--font-size-card-note);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
 }
 
 .modal-backdrop {

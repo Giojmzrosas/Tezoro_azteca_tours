@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'Montserrat Local';
+  src: url('../fonts/montserrat-v31-latin/montserrat-v31-latin-800.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mooli Local';
+  src: url('../fonts/mooli-v1-latin/mooli-v1-latin-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

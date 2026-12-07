@@ -25,14 +25,15 @@
   border-radius: 50%;
   background: var(--teal);
   color: var(--on-teal, var(--white));
-  font: 700 clamp(30px, 5vw, 44px) var(--font-display);
+  font: 800 clamp(30px, 5vw, 44px) var(--fuente-titulos);
 }
 
 .profile-page .profile-eyebrow {
   display: block;
   margin-bottom: 7px;
   color: var(--yellow);
-  font-size: 12px;
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
   font-weight: 800;
   letter-spacing: 0.16em;
 }
@@ -45,6 +46,7 @@
 
 .profile-page .profile-hero p {
   margin: 0 0 8px;
+  font-size: var(--texto-base);
   line-height: 1.5;
 }
 
@@ -152,6 +154,7 @@
 .profile-page .profile-preference p {
   margin: 0;
   color: var(--muted);
+  font-size: var(--texto-secundario);
   line-height: 1.5;
 }
 .profile-page .profile-card h3 {
@@ -271,7 +274,8 @@
     font-size: 29px;
   }
   .profile-page .profile-hero p {
-    font-size: 13px;
+    font-size: var(--texto-base);
+    line-height: 1.5;
   }
   .profile-page .profile-card {
     padding: 19px 16px;

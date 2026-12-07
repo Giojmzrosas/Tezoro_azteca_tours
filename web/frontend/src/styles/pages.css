@@ -60,7 +60,7 @@
   z-index: 2;
   left: 24px;
   bottom: 28px;
-  font: 800 25px var(--font-display);
+  font: 800 25px var(--fuente-titulos);
 }
 
 .discover-card span {
@@ -92,8 +92,8 @@
 
 .about-preview-box > div {
   padding: 50px;
-  font-size: 17px;
-  line-height: 1.8;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .stars {
@@ -141,7 +141,7 @@
 }
 
 .safe-line-name {
-  font: 800 24px var(--font-display);
+  font: 800 24px var(--fuente-titulos);
 }
 
 .safe-line-card img {
@@ -185,7 +185,8 @@
 
 .safe-line-modal-content p {
   margin-bottom: 0;
-  line-height: 1.65;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .package-grid > div {
@@ -233,7 +234,7 @@
 }
 
 .auth-color blockquote {
-  font: 26px/1.5 var(--font-display);
+  font: 800 26px/1.5 var(--fuente-titulos);
   margin: 55px 0;
 }
 
@@ -406,6 +407,8 @@
   padding: 12px;
   background: var(--success-bg);
   font-weight: 700;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .api-error {
@@ -416,6 +419,8 @@
   border-radius: 10px;
   background: var(--error-bg);
   text-align: center;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .api-error button {
@@ -426,6 +431,8 @@
   padding: 25px;
   color: var(--muted);
   text-align: center;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .detail-page,
@@ -463,8 +470,8 @@
   background: var(--detail-bg);
   border-radius: 12px;
   padding: 30px;
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .detail-box h2 {
@@ -525,6 +532,7 @@
   align-items: center;
   gap: 20px;
   font-size: 19px;
+  line-height: 1.5;
 }
 
 .map-icon {
@@ -560,7 +568,8 @@
 }
 
 .booking p {
-  line-height: 1.8;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .trip-offers {
@@ -589,7 +598,7 @@
   inset: auto 0 0;
   padding: 22px;
   color: var(--image-text);
-  font: 28px var(--font-display);
+  font: 800 28px var(--fuente-titulos);
   background: var(--image-overlay);
 }
 
@@ -636,6 +645,11 @@
 .cart-item div {
   display: grid;
   gap: 9px;
+}
+
+.cart-item small {
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
 }
 
 .cart-item button {
@@ -688,6 +702,13 @@
   display: flex;
   justify-content: space-between;
   padding: 7px 0;
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
+}
+
+.cart-page .order-summary small b {
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
 }
 
 .order-total {
@@ -810,7 +831,7 @@
   padding: 20px;
   background: var(--success-overlay);
   color: var(--image-text);
-  font: 48px/1.4 var(--font-display);
+  font: 800 48px/1.4 var(--fuente-titulos);
   text-shadow: 0 2px 6px var(--image-shadow);
 }
 
@@ -847,8 +868,8 @@
 }
 
 .mission-grid p {
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .why-title {
@@ -881,7 +902,8 @@
 }
 
 .why-grid p {
-  line-height: 1.6;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 
 .detail-favorite {
@@ -951,6 +973,8 @@
   color: var(--accent-text);
 }
 .include-item small {
+  font-size: var(--texto-secundario);
+  line-height: 1.5;
   text-decoration: underline;
 }
 .include-modal h2 {
@@ -966,6 +990,8 @@
 .detail-unavailable {
   grid-column: 1 / -1;
   color: var(--muted);
+  font-size: var(--texto-secundario);
+  line-height: 1.5;
 }
 .profile-page {
   width: min(1100px, calc(100% - 28px));
@@ -1009,13 +1035,21 @@
   color: var(--navy);
   background: var(--cream);
   padding: 12px;
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 .reservation-disclaimer {
   color: var(--navy);
+  font-size: var(--texto-base);
   line-height: 1.5;
   padding: 12px;
   border-left: 4px solid var(--coral);
   background: var(--cream);
+}
+.include-modal p,
+.reservation-confirmation p {
+  font-size: var(--texto-base);
+  line-height: 1.5;
 }
 .profile-card .profile-toggle {
   align-self: flex-start;
