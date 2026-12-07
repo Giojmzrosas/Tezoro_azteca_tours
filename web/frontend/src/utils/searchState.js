@@ -20,6 +20,27 @@ const MONTHS = [
 ]
 const VALID_SECTIONS = new Set(SEARCH_SECTIONS.map((section) => section.id))
 const VALID_TYPES = new Set(['pueblo_magico', 'ciudad', 'playa'])
+function validBudget(value) {
+  const text = String(value ?? '')
+  return /^[1-9]\d{0,6}$/.test(text) && Number(text) <= 1000000 ? text : ''
+}
+
+export function sanitizeBudgetInput(value) {
+  return String(value ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 7)
+}
+
+export function formatBudget(value) {
+  const digits = sanitizeBudgetInput(value)
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+}
+
+export function clampBudget(value) {
+  const digits = sanitizeBudgetInput(value)
+  return digits && Number(digits) ? String(Math.min(1000000, Number(digits))) : ''
+}
+
 function validPeople(value) {
   const text = String(value ?? '').trim()
   return /^[1-9]\d*$/.test(text) && Number(text) <= 50 ? String(Number(text)) : '1'
@@ -38,6 +59,7 @@ export function normalizeSearchFilters(params) {
     tipo: VALID_TYPES.has(tipo) ? tipo : '',
     mes: /^(?:[1-9]|1[0-2])$/.test(mes || '') ? mes : '',
     personas: validPeople(params.get('personas')),
+    presupuesto: validBudget(params.get('presupuesto')),
   }
 }
 export function getSectionFromLocation(pathname, params) {
@@ -62,11 +84,13 @@ export function buildSearchParams(section, filters) {
   return params
 }
 export function buildApiFilters(section, filters) {
-  const { tipo, mes, personas } = filters
+  const { tipo, mes, personas, presupuesto } = filters
+  const validPresupuesto = validBudget(presupuesto)
   return {
     ...(tipo ? { tipo } : {}),
     ...(mes && section !== 'alojamiento' ? { mes } : {}),
     ...(personas ? { personas } : {}),
+    ...(validPresupuesto ? { presupuesto: Number(validPresupuesto) } : {}),
   }
 }
 export function getMonthOptions() {

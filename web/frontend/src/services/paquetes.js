@@ -3,7 +3,7 @@ import { resolveImage } from './imagenes'
 
 function queryString(filters = {}) {
   const params = new URLSearchParams()
-  for (const key of ['tipo', 'mes', 'personas']) {
+  for (const key of ['tipo', 'mes', 'personas', 'presupuesto']) {
     if (filters[key]) params.set(key, filters[key])
   }
   const query = params.toString()

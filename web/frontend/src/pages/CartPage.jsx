@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
+import IconosPago from '../components/IconosPago'
+import ProgresoPago from '../components/ProgresoPago'
 import { isAbortError } from '../services/api'
 import { getCart, removeCartItem, updateCartItem } from '../services/carrito'
 
@@ -77,6 +79,7 @@ export default function CartPage() {
       <section className="cart-page">
         <div>
           <h1>Carrito</h1>
+          <ProgresoPago current={1} />
           {loading && <p>Cargando carrito...</p>}
           {error && (
             <div className="api-error">
@@ -137,7 +140,15 @@ export default function CartPage() {
   )
 }
 
-export function OrderSummary({ items, total, onPay, busy = false }) {
+export function OrderSummary({
+  items,
+  total,
+  onPay,
+  busy = false,
+  disabled = false,
+  actionLabel = 'Pagar',
+  selectedBrand = null,
+}) {
   return (
     <aside className="order-summary">
       <h2>Resumen del pedido</h2>
@@ -156,11 +167,16 @@ export function OrderSummary({ items, total, onPay, busy = false }) {
       ))}
       <div className="order-total">$ {Number(total).toLocaleString('es-MX')} MXN</div>
       {onPay && (
-        <button className="coral-button" disabled={busy} onClick={onPay}>
-          {busy ? 'Procesando...' : 'Pagar'}
+        <button
+          className="coral-button"
+          type="button"
+          disabled={busy || disabled}
+          onClick={onPay}
+        >
+          {busy ? 'Procesando...' : actionLabel}
         </button>
       )}
-      <div className="payment-logos">VISA　ℙ　▣　●</div>
+      <IconosPago selected={selectedBrand} />
     </aside>
   )
 }

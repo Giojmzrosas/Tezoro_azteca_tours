@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Layout from '../components/Layout'
+import ProgresoPago from '../components/ProgresoPago'
 import { ApiError, isAbortError } from '../services/api'
 import { getPayment } from '../services/pagos'
 
@@ -65,6 +66,8 @@ export default function PaymentSuccessPage() {
   return (
     <Layout>
       <section className="success-page">
+        <h1>Confirmación de pago</h1>
+        {payment && !error && <ProgresoPago current={4} />}
         {loading && <p>Cargando confirmación...</p>}
         {error && (
           <div className="api-error">

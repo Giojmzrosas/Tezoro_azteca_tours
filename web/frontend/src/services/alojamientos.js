@@ -5,6 +5,7 @@ export async function searchLodging(filters = {}, options = {}) {
   const params = new URLSearchParams()
   if (filters.tipo) params.set('tipo', filters.tipo)
   if (filters.personas) params.set('personas', filters.personas)
+  if (filters.presupuesto) params.set('presupuesto', filters.presupuesto)
   const query = params.toString()
   const data = await request(`/alojamientos${query ? `?${query}` : ''}`, options)
   const items = Array.isArray(data) ? data : []

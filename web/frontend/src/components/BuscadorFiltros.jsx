@@ -1,11 +1,23 @@
 import { useState } from 'react'
-import { clampPeople, getMonthOptions } from '../utils/searchState'
+import {
+  clampBudget,
+  clampPeople,
+  formatBudget,
+  getMonthOptions,
+  sanitizeBudgetInput,
+} from '../utils/searchState'
 import './BuscadorFiltros.css'
 
-export default function BuscadorFiltros({ initialValues, onBuscar, loading = false }) {
+export default function BuscadorFiltros({
+  initialValues,
+  onBuscar,
+  loading = false,
+  section = 'viajes',
+}) {
   const [filters, setFilters] = useState({
     ...initialValues,
     personas: String(clampPeople(initialValues.personas)),
+    presupuesto: initialValues.presupuesto || '',
   })
   const people = clampPeople(filters.personas)
   const update = (event) => {
@@ -24,9 +36,23 @@ export default function BuscadorFiltros({ initialValues, onBuscar, loading = fal
       personas: String(clampPeople(current.personas)),
     }))
   }
+  const updateBudget = (event) => {
+    const presupuesto = sanitizeBudgetInput(event.target.value)
+    setFilters((current) => ({ ...current, presupuesto }))
+  }
+  const correctBudget = () => {
+    setFilters((current) => ({
+      ...current,
+      presupuesto: clampBudget(current.presupuesto),
+    }))
+  }
   const submit = (event) => {
     event.preventDefault()
-    onBuscar({ ...filters, personas: String(people) })
+    onBuscar({
+      ...filters,
+      personas: String(people),
+      presupuesto: clampBudget(filters.presupuesto),
+    })
   }
   return (
     <form className="buscador-filtros" onSubmit={submit} noValidate>
@@ -84,6 +110,30 @@ export default function BuscadorFiltros({ initialValues, onBuscar, loading = fal
               +
             </button>
           </div>
+        </div>
+        <div className="presupuesto-field">
+          <label htmlFor="buscador-presupuesto">
+            Presupuesto máximo por persona (MXN)
+          </label>
+          <div className="presupuesto-control">
+            <span aria-hidden="true">$</span>
+            <input
+              id="buscador-presupuesto"
+              name="presupuesto"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="Máximo por persona"
+              value={formatBudget(filters.presupuesto)}
+              onChange={updateBudget}
+              onBlur={correctBudget}
+              aria-describedby="buscador-presupuesto-help"
+            />
+            <span aria-hidden="true">MXN</span>
+          </div>
+          <span className="presupuesto-help" id="buscador-presupuesto-help">
+            {section === 'alojamiento' ? 'Máximo por noche' : 'Máximo por persona'}
+          </span>
         </div>
         <button className="yellow-button" disabled={loading} type="submit">
           {loading ? 'BUSCANDO...' : 'BUSCAR'}

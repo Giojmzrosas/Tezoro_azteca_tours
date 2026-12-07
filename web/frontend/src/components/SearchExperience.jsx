@@ -72,6 +72,7 @@ export default function SearchExperience() {
         <BuscadorFiltros
           key={`${urlState.section}:${JSON.stringify(urlState.filters)}`}
           initialValues={urlState.filters}
+          section={urlState.section}
           loading={loading}
           onBuscar={submit}
         />

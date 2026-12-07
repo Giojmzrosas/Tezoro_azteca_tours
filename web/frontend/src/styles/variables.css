@@ -63,6 +63,12 @@
   --primary-button-text: var(--panel-text);
   --primary-button-hover-text: var(--on-coral);
   --modal-overlay: rgba(16, 45, 63, 0.72);
+  --payment-badge-bg: #ffffff;
+  --payment-visa: #183978;
+  --payment-mastercard-red: #c83539;
+  --payment-mastercard-orange: #e6a13d;
+  --payment-amex: #246b9b;
+  --payment-paypal: #174579;
   --transition-standard: 0.3s;
   --font-display: 'Fresca', 'Trebuchet MS', 'Segoe UI', sans-serif;
   --font-body: 'Segoe UI', Tahoma, Arial, sans-serif;
