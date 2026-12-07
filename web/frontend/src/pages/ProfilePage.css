@@ -93,7 +93,7 @@
 .profile-page .profile-tab:hover,
 .profile-page .profile-tab.is-active {
   background: var(--panel-bg, var(--navy));
-  color: var(--coral);
+  color: var(--texto-sobre-color);
 }
 
 .profile-page .profile-tab-icon {
@@ -179,12 +179,12 @@
   padding: 10px 24px;
   margin-top: 12px;
   background: var(--primary-button);
-  color: var(--primary-button-text);
+  color: var(--texto-sobre-color);
 }
 
 .profile-page .profile-card .coral-button:hover {
   background: var(--primary-button-hover);
-  color: var(--primary-button-hover-text);
+  color: var(--texto-sobre-color);
 }
 
 .profile-page .profile-card .profile-toggle {

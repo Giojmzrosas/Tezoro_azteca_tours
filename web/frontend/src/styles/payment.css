@@ -323,7 +323,7 @@ main .success-page {
 
 .success-primary {
   background: var(--navy);
-  color: var(--card-bg);
+  color: var(--texto-sobre-color);
 }
 
 .success-secondary {

@@ -12,6 +12,7 @@
   --on-coral: #102d3f;
   --on-teal: #102d3f;
   --on-yellow: #102d3f;
+  --texto-sobre-color: #ffffff;
   --panel-bg: #0b3954;
   --panel-text: #ffffff;
   --footer-bg: #0b3954;
@@ -23,7 +24,6 @@
   --field-border: #727d82;
   --card-bg: #ffffff;
   --brand-text: #0b3954;
-  --logo-bg: #ffffff;
   --border: #727d82;
   --subtle-bg: #efefeb;
   --detail-bg: #fff4ea;
@@ -64,8 +64,8 @@
   --logo-height-mobile: 64px;
   --primary-button: var(--panel-bg);
   --primary-button-hover: var(--coral);
-  --primary-button-text: var(--panel-text);
-  --primary-button-hover-text: var(--on-coral);
+  --primary-button-text: var(--texto-sobre-color);
+  --primary-button-hover-text: var(--texto-sobre-color);
   --modal-overlay: rgba(16, 45, 63, 0.72);
   --payment-badge-bg: #ffffff;
   --payment-visa: #183978;
@@ -103,8 +103,6 @@ html[data-theme='dark'] {
   --field-border: #98afbb;
   --card-bg: #203441;
   --brand-text: #a6e0ee;
-  /* The original logo artwork needs a light backing in both themes. */
-  --logo-bg: #ffffff;
   --border: #98afbb;
   --subtle-bg: #223746;
   --detail-bg: #293b46;
